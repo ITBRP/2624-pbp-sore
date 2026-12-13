@@ -15,7 +15,12 @@ if (is_file(__DIR__ . '/env.php')) {
     require __DIR__ . '/env-contoh.php';
 }
 mysqli_report(MYSQLI_REPORT_OFF);
+// Jangan campur pesan koneksi bawaan PHP dengan respons JSON di bawah.
+$pengaturanError = ini_set('display_errors', '0');
 $koneksi = new mysqli($db_host, $db_user, $db_password, '', $db_port);
+if ($pengaturanError !== false) {
+    ini_set('display_errors', $pengaturanError);
+}
 if ($koneksi->connect_error) {
     http_response_code(503);
     echo json_encode(['status'=>'error','msg'=>'Nyalakan MySQL. Periksa pengguna, password dan port di be/assets/env.php.']);

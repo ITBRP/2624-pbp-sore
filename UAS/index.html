@@ -1,4 +1,4 @@
-<!-- BUKA FILE INI DI BROWSER melalui http://localhost/NAMA-REPO/UAS/ setelah Apache dan MySQL aktif. -->
+<!-- BUKA FILE INI DI BROWSER melalui http://localhost/2624-pbp-sore/UAS/ setelah Apache dan MySQL aktif. -->
 <!doctype html>
 <html lang="id">
 <head>
@@ -51,6 +51,29 @@
                         </div>
                         <div id="angka" class="row g-3 mt-1"></div>
                     </div>
+                    <section class="panel mb-4" aria-label="Pemeriksaan minggu pertama">
+                        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                            <h2 class="mb-0">Progres minggu 1</h2>
+                            <button type="button" id="cek-m1" class="btn btn-primary btn-sm">Cek API minggu 1</button>
+                        </div>
+                        <p class="mt-2 mb-0">Uji API baca pada salinan lokal ini. Pemeriksaan bentuk JSON tidak menilai kebenaran isi atau nilai mahasiswa.</p>
+                        <div id="hasil-m1" hidden>
+                            <div class="row g-2 my-3">
+                                <div class="col-6 col-lg-3"><b class="angka" id="sesuai-m1"></b>Sesuai format</div>
+                                <div class="col-6 col-lg-3"><b class="angka" id="kosong-m1"></b>Data kosong</div>
+                                <div class="col-6 col-lg-3"><b class="angka" id="belum-m1"></b>Belum dikerjakan</div>
+                                <div class="col-6 col-lg-3"><b class="angka" id="periksa-m1"></b>Perlu dicek</div>
+                            </div>
+                            <div id="jumlah-m1" aria-live="polite"></div>
+                            <details class="mt-2"><summary>Lihat hasil per API</summary>
+                                <p>Klik kode untuk membuka respons JSON di tab baru.</p>
+                                <div class="table-responsive"><table class="table table-sm align-middle">
+                                    <thead><tr><th>Kode</th><th>Fitur</th><th>Hasil GET</th></tr></thead>
+                                    <tbody id="baris-m1"></tbody>
+                                </table></div>
+                            </details>
+                        </div>
+                    </section>
                     <div id="fitur"></div>
                 </section>
                 <section id="modul" hidden>
@@ -68,5 +91,6 @@
     <script src="fe/assets/jquery.min.js"></script>
     <script src="fe/assets/modul.js"></script>
     <script src="fe/assets/aplikasi.js"></script>
+    <script src="fe/assets/cek-m1.js"></script>
 </body>
 </html>

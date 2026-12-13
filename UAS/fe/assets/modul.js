@@ -1,4 +1,4 @@
-// Rute bersama. Setiap empat kode membuka satu fitur.
+// Setiap fitur menghubungkan empat tugas dan satu contoh uji GET.
 var daftarModul = [
     {
         "nama": "Profil petugas",
@@ -11,7 +11,13 @@ var daftarModul = [
         "path": "akun/profil",
         "grup": "Akun",
         "baca": "Profil saya",
-        "aksi": "Perbarui profil"
+        "aksi": "Perbarui profil",
+        "parameter": "",
+        "kolom": [
+            "username",
+            "nama",
+            "telepon"
+        ]
     },
     {
         "nama": "Aktivitas masuk",
@@ -24,7 +30,12 @@ var daftarModul = [
         "path": "akun/aktivitas",
         "grup": "Akun",
         "baca": "Riwayat login",
-        "aksi": "Ganti password"
+        "aksi": "Ganti password",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "waktu_masuk"
+        ]
     },
     {
         "nama": "Katalog barang",
@@ -37,7 +48,14 @@ var daftarModul = [
         "path": "barang/daftar",
         "grup": "Barang",
         "baca": "Daftar barang",
-        "aksi": "Tambah barang"
+        "aksi": "Tambah barang",
+        "parameter": "?q=Buku",
+        "kolom": [
+            "id",
+            "kode_barang",
+            "nama_barang",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Harga jual",
@@ -50,7 +68,13 @@ var daftarModul = [
         "path": "barang/detail",
         "grup": "Barang",
         "baca": "Detail barang",
-        "aksi": "Edit barang"
+        "aksi": "Edit barang",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "harga_jual"
+        ]
     },
     {
         "nama": "Foto produk",
@@ -63,7 +87,13 @@ var daftarModul = [
         "path": "barang/foto",
         "grup": "Barang",
         "baca": "Barang tanpa foto",
-        "aksi": "Unggah foto"
+        "aksi": "Unggah foto",
+        "parameter": "?q=Buku",
+        "kolom": [
+            "id",
+            "kode_barang",
+            "nama_barang"
+        ]
     },
     {
         "nama": "Administrasi barang",
@@ -76,7 +106,13 @@ var daftarModul = [
         "path": "barang/hapus",
         "grup": "Barang",
         "baca": "Barang tanpa riwayat",
-        "aksi": "Hapus barang"
+        "aksi": "Hapus barang",
+        "parameter": "?q=Map",
+        "kolom": [
+            "id",
+            "kode_barang",
+            "nama_barang"
+        ]
     },
     {
         "nama": "Data pemasok",
@@ -89,7 +125,13 @@ var daftarModul = [
         "path": "pemasok/daftar",
         "grup": "Pemasok",
         "baca": "Daftar pemasok",
-        "aksi": "Tambah pemasok"
+        "aksi": "Tambah pemasok",
+        "parameter": "?q=Sinar",
+        "kolom": [
+            "id",
+            "kode_pemasok",
+            "nama_pemasok"
+        ]
     },
     {
         "nama": "Kontak pemasok",
@@ -102,7 +144,13 @@ var daftarModul = [
         "path": "pemasok/kontak",
         "grup": "Pemasok",
         "baca": "Detail pemasok",
-        "aksi": "Edit kontak"
+        "aksi": "Edit kontak",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama_pemasok",
+            "kota"
+        ]
     },
     {
         "nama": "Administrasi pemasok",
@@ -115,7 +163,13 @@ var daftarModul = [
         "path": "pemasok/hapus",
         "grup": "Pemasok",
         "baca": "Pemasok tanpa transaksi",
-        "aksi": "Hapus pemasok"
+        "aksi": "Hapus pemasok",
+        "parameter": "?q=Karya",
+        "kolom": [
+            "id",
+            "kode_pemasok",
+            "nama_pemasok"
+        ]
     },
     {
         "nama": "Penerimaan stok",
@@ -128,7 +182,14 @@ var daftarModul = [
         "path": "masuk/baru",
         "grup": "Penerimaan",
         "baca": "Riwayat penerimaan",
-        "aksi": "Catat penerimaan"
+        "aksi": "Catat penerimaan",
+        "parameter": "?barang_id=2",
+        "kolom": [
+            "id",
+            "pemasok_id",
+            "barang_id",
+            "jumlah_masuk"
+        ]
     },
     {
         "nama": "Bukti penerimaan",
@@ -141,7 +202,14 @@ var daftarModul = [
         "path": "masuk/bukti",
         "grup": "Penerimaan",
         "baca": "Rincian penerimaan",
-        "aksi": "Cetak bukti penerimaan"
+        "aksi": "Cetak bukti penerimaan",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama_pemasok",
+            "nama_barang",
+            "jumlah_masuk"
+        ]
     },
     {
         "nama": "Penjualan tunai",
@@ -154,7 +222,14 @@ var daftarModul = [
         "path": "jual/transaksi",
         "grup": "Penjualan",
         "baca": "Katalog kasir",
-        "aksi": "Catat penjualan"
+        "aksi": "Catat penjualan",
+        "parameter": "?q=Buku",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "harga_jual",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Struk belanja",
@@ -167,7 +242,14 @@ var daftarModul = [
         "path": "jual/struk",
         "grup": "Penjualan",
         "baca": "Riwayat penjualan",
-        "aksi": "Cetak struk"
+        "aksi": "Cetak struk",
+        "parameter": "?tanggal_jual=2026-12-11",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "jumlah_jual",
+            "total"
+        ]
     },
     {
         "nama": "Stok opname",
@@ -180,7 +262,13 @@ var daftarModul = [
         "path": "stok/opname",
         "grup": "Stok",
         "baca": "Stok sistem",
-        "aksi": "Catat hasil hitung"
+        "aksi": "Catat hasil hitung",
+        "parameter": "?id=1",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "stok_tersedia"
+        ]
     },
     {
         "nama": "Selisih stok",
@@ -193,7 +281,14 @@ var daftarModul = [
         "path": "stok/selisih",
         "grup": "Stok",
         "baca": "Riwayat opname",
-        "aksi": "Cetak selisih periode"
+        "aksi": "Cetak selisih periode",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "stok_lama",
+            "stok_fisik"
+        ]
     },
     {
         "nama": "Batas persediaan",
@@ -206,7 +301,14 @@ var daftarModul = [
         "path": "stok/minimum",
         "grup": "Stok",
         "baca": "Stok prioritas",
-        "aksi": "Ubah batas minimum"
+        "aksi": "Ubah batas minimum",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "stok_tersedia",
+            "batas_minimum"
+        ]
     },
     {
         "nama": "Kontribusi pemasok",
@@ -219,7 +321,13 @@ var daftarModul = [
         "path": "laporan/pemasok",
         "grup": "Laporan",
         "baca": "Rekap per pemasok",
-        "aksi": "Cetak pasokan periode"
+        "aksi": "Cetak pasokan periode",
+        "parameter": "",
+        "kolom": [
+            "nama_pemasok",
+            "transaksi",
+            "unit"
+        ]
     },
     {
         "nama": "Barang terlaris",
@@ -232,7 +340,13 @@ var daftarModul = [
         "path": "laporan/populer",
         "grup": "Laporan",
         "baca": "Peringkat barang",
-        "aksi": "Cetak peringkat periode"
+        "aksi": "Cetak peringkat periode",
+        "parameter": "",
+        "kolom": [
+            "nama_barang",
+            "unit",
+            "omzet"
+        ]
     },
     {
         "nama": "Mutasi barang",
@@ -245,7 +359,14 @@ var daftarModul = [
         "path": "laporan/mutasi",
         "grup": "Laporan",
         "baca": "Stok per barang",
-        "aksi": "Cetak kartu mutasi"
+        "aksi": "Cetak kartu mutasi",
+        "parameter": "",
+        "kolom": [
+            "id",
+            "nama_barang",
+            "masuk",
+            "terjual"
+        ]
     },
     {
         "nama": "Nilai persediaan",
@@ -258,7 +379,14 @@ var daftarModul = [
         "path": "laporan/nilai",
         "grup": "Laporan",
         "baca": "Nilai stok saat ini",
-        "aksi": "Cetak nilai persediaan"
+        "aksi": "Cetak nilai persediaan",
+        "parameter": "",
+        "kolom": [
+            "nama_barang",
+            "stok_tersedia",
+            "harga_jual",
+            "nilai"
+        ]
     },
     {
         "nama": "Omzet penjualan",
@@ -271,7 +399,14 @@ var daftarModul = [
         "path": "laporan/omzet",
         "grup": "Laporan",
         "baca": "Omzet harian",
-        "aksi": "Cetak rincian omzet"
+        "aksi": "Cetak rincian omzet",
+        "parameter": "",
+        "kolom": [
+            "tanggal_jual",
+            "transaksi",
+            "unit_terjual",
+            "omzet"
+        ]
     },
     {
         "nama": "Rekonsiliasi kas",
@@ -284,7 +419,14 @@ var daftarModul = [
         "path": "laporan/kas",
         "grup": "Laporan",
         "baca": "Kas harian",
-        "aksi": "Cetak kontrol kas"
+        "aksi": "Cetak kontrol kas",
+        "parameter": "",
+        "kolom": [
+            "tanggal_jual",
+            "tunai",
+            "kembalian",
+            "bersih"
+        ]
     },
     {
         "nama": "Ringkasan toko",
@@ -297,6 +439,13 @@ var daftarModul = [
         "path": "laporan/dashboard",
         "grup": "Laporan",
         "baca": "Indikator hari ini",
-        "aksi": "Cetak ringkasan toko"
+        "aksi": "Cetak ringkasan toko",
+        "parameter": "",
+        "kolom": [
+            "jenis_barang",
+            "stok_habis",
+            "transaksi",
+            "omzet"
+        ]
     }
 ];
