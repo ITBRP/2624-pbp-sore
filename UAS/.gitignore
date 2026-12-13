@@ -1,5 +1,4 @@
 be/assets/env.php
-fe/assets/env.js
 be/assets/img/*
 !be/assets/img/.gitkeep
 .DS_Store

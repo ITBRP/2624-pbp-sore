@@ -1,0 +1,72 @@
+<!-- BUKA FILE INI DI BROWSER melalui http://localhost/NAMA-REPO/UAS/ setelah Apache dan MySQL aktif. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Inventaris dan Penjualan · Sore</title>
+    <link href="fe/assets/bootstrap.min.css" rel="stylesheet">
+    <link href="fe/assets/kelas.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Bagian ini dipakai bersama oleh semua halaman. -->
+    <header><div class="bar">
+        <a class="brand" href="#beranda"><span>SR</span> Inventaris dan Penjualan</a>
+        <div class="d-flex align-items-center gap-3"><a href="baca-petunjuk.html" class="help">Petunjuk</a>
+            <span id="nama"></span><button id="keluar" class="btn btn-sm btn-outline-light" hidden>Keluar</button>
+        </div>
+    </div></header>
+    <div id="kabar" role="alert" class="container mt-3" hidden></div>
+    <main id="gerbang" hidden>
+        <div class="intro"><small>PBP 2026 &nbsp; / &nbsp; Sore</small>
+            <h1>Inventaris dan Penjualan</h1><p>Pantau stok, catat barang masuk dan penjualan, lalu periksa omzet.</p>
+            <div class="d-flex gap-2 flex-wrap"><span class="pill">Barang</span><span class="pill">Pemasok</span><span class="pill">Penerimaan</span><span class="pill">Penjualan</span><span class="pill">Stok</span><span class="pill">Laporan</span></div>
+        </div>
+        <section class="panel">
+            <h2 id="judul-login">Masuk</h2><p id="keterangan"></p>
+            <form id="akun" novalidate>
+                <label for="username">Username</label>
+                <input class="form-control mb-3" id="username" name="username" autocomplete="username">
+                <label for="password">Password</label>
+                <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password">
+                <div id="pesan" class="text-danger mb-3" role="alert"></div>
+                <button id="masuk" class="btn btn-primary w-100">Masuk</button>
+            </form>
+        </section>
+    </main>
+    <div id="aplikasi" hidden>
+        <div class="layout">
+            <aside><label for="cari">Cari fitur atau kode tugas</label>
+                <input type="search" class="form-control" id="cari" placeholder="Contoh SR-001">
+                <nav id="menu" aria-label="Fitur aplikasi"></nav>
+            </aside>
+            <main id="isi">
+                <section id="beranda">
+                    <small>Sore &nbsp; / &nbsp; SEMESTER 2026</small>
+                    <h1>Ruang kerja petugas</h1>
+                    <p>Temukan fitur dari nomor tugas. Pilih judulnya untuk melihat dua bagian halaman dan acuan tampilan.</p>
+                    <div class="panel mb-4">
+                        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                            <h2>Data awal</h2><span id="koneksi" class="badge text-bg-light">Memeriksa koneksi</span>
+                        </div>
+                        <div id="angka" class="row g-3 mt-1"></div>
+                    </div>
+                    <div id="fitur"></div>
+                </section>
+                <section id="modul" hidden>
+                    <a href="#beranda">← Semua fitur</a>
+                    <h1 id="judul"></h1>
+                    <p id="urutan"></p>
+                    <!-- Kedua area menerima file HTML berbeda. Menu dan login tidak perlu di-copy. -->
+                    <section class="panel mb-4"><h2 id="judul-baca"></h2><div id="baca"></div></section>
+                    <section class="panel mb-4"><h2 id="judul-aksi"></h2><div id="aksi"></div></section>
+                    <details class="panel"><summary>Acuan tampilan minggu 2 dan 4</summary><img id="contoh" class="img-fluid mt-3" alt="Contoh tampilan fitur"></details>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script src="fe/assets/jquery.min.js"></script>
+    <script src="fe/assets/modul.js"></script>
+    <script src="fe/assets/aplikasi.js"></script>
+</body>
+</html>

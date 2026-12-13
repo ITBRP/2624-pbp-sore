@@ -1,0 +1,1 @@
+INSERT IGNORE INTO pemasok(kode_pemasok,nama_pemasok,telepon,kota) VALUES ('PM-001','Sinar Kertas','08120000021','Medan'),('PM-002','Toko Pena','08120000022','Binjai'),('PM-003','Karya Jaya','08120000023','Medan');

@@ -1,0 +1,33 @@
+/* Gaya bersama. Gunakan class Bootstrap di fragmen masing-masing. */
+:root{--aksen:#a4481e;--gelap:#162e42;--teks:#1b3448;--garis:#dce5ed}
+body{background:#f4f7fa;color:var(--teks);font-size:15px}
+a{color:var(--aksen);text-decoration:none}
+a:hover{text-decoration:underline}
+header{background:var(--gelap);color:white}
+.bar,.layout{margin:auto;max-width:1380px;padding:0 4vw}
+.bar,.brand{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.bar{min-height:72px}.brand,.brand:hover,.help,.help:hover{color:white}
+.brand{font-size:18px;font-weight:650;line-height:1.2}.brand span{background:#ffffff17;border:1px solid #ffffff44;border-radius:9px;font-size:14px;padding:10px}
+#gerbang{max-width:1020px;margin:11vh auto;padding:0 30px;display:grid;grid-template-columns:1fr minmax(340px,410px);align-items:center;gap:7%}
+.panel{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:25px;box-shadow:0 4px 14px #18324a06}
+#gerbang .panel{padding:34px}
+small,.angka{color:var(--aksen);font-weight:700}small{letter-spacing:1.1px;font-size:12px}
+h1{font-size:clamp(26px,3vw,37px);letter-spacing:-1px;font-weight:700;margin:9px 0 15px}
+.intro h1{font-size:clamp(36px,5vw,54px);line-height:1.07}
+h2{font-size:21px;letter-spacing:-.35px;font-weight:650;margin:0 0 15px}
+h3{font-size:17px;font-weight:650}p{color:#53687b;line-height:1.65}
+.intro p{font-size:17px;margin-bottom:23px}
+.pill{background:#fff;padding:7px 11px;border:1px solid var(--garis);border-radius:8px;color:var(--aksen);font-weight:550;font-size:13px}
+label{font-size:14px;font-weight:600;margin-bottom:7px}
+.form-control,.form-select,.btn{padding:10px 14px;border-radius:8px}.btn-sm{padding:6px 11px}
+.btn-primary{--bs-btn-bg:var(--aksen);--bs-btn-border-color:var(--aksen);--bs-btn-hover-bg:#162e42;--bs-btn-hover-border-color:#162e42}
+.layout{display:grid;grid-template-columns:263px 1fr;gap:36px;margin-top:34px;margin-bottom:50px}
+aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:4px 12px 12px 0}
+nav a{color:#354f66;display:block;padding:9px;border-radius:7px;font-size:14px}nav a.active{color:#fff;background:var(--aksen)}
+nav strong{display:block;margin:16px 0 5px 9px;text-transform:uppercase;font-size:11px;letter-spacing:1px;color:#637789}
+#isi{min-width:0}.angka{font-size:29px;display:block}.tile{background:#fff;border:1px solid var(--garis);padding:16px;border-radius:10px;display:block;height:100%;color:var(--teks)}
+.tile:hover{border-color:var(--aksen);text-decoration:none}.tile b{display:block;font-size:16px;margin:4px 0 7px}.tile span{font-size:13px;color:#52677b}
+summary{font-weight:600}.file{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:820px){#gerbang,.layout{grid-template-columns:1fr;gap:25px;margin:24px auto}aside{position:static;max-height:230px}#gerbang{padding:0 18px;max-width:550px}.panel,#gerbang .panel{padding:18px}#nama,.brand span{display:none}.bar{font-size:13px}.brand{font-size:16px}.intro p{font-size:15px}.form-control{font-size:16px}}
+@media print{header,aside,#kabar,button,details,.btn,form,#modul>a,#urutan{display:none!important}.layout{display:block}.panel{border:0;box-shadow:none}}
+#menu{margin-top:10px}.file code{color:#225674}.panel img{max-width:100%}

@@ -1,0 +1,31 @@
+<!-- BUKA aplikasi di browser lewat UAS/index.html. Contoh ini hanya memvalidasi input. -->
+<form id="form-aksi" novalidate>
+    <label for="nama-latihan">Nama</label>
+    <input class="form-control" type="text" id="nama-latihan" name="nama">
+    <div id="error-nama" class="text-danger"></div>
+    <button class="btn btn-primary mt-3">Cek nama</button>
+    <p id="hasil-aksi" role="status"></p>
+</form>
+<script>
+    $('#form-aksi').on('submit', function (e) {
+        e.preventDefault();
+        let tombol = $(this).find('button');
+        tombol.prop('disabled', true);
+        $('#error-nama, #hasil-aksi').text('');
+        // Nama input sama dengan kunci pada $_POST dan errors.
+        $.ajax({
+            url: base_url + 'contoh/aksi.php',
+            type: 'POST',
+            data: new FormData(this), processData: false, contentType: false,
+            success: function (res) {
+                $('#hasil-aksi').text(res.msg);
+                muatBagian('baca');
+            },
+            error: function (xhr) {
+                $('#error-nama').text(xhr.responseJSON?.errors?.nama || '');
+                $('#hasil-aksi').text(xhr.responseJSON?.msg || 'Permintaan gagal.');
+            },
+            complete: function () { tombol.prop('disabled', false); }
+        });
+    });
+</script>

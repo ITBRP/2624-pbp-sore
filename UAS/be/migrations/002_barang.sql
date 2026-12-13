@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS barang (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    kode_barang VARCHAR(24) NOT NULL UNIQUE,
+    nama_barang VARCHAR(160) NOT NULL,
+    batas_minimum INT NOT NULL DEFAULT 4, harga_jual INT NOT NULL,
+    stok_tersedia INT NOT NULL,
+    foto VARCHAR(255) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

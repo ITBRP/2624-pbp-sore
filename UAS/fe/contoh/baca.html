@@ -1,0 +1,25 @@
+<!-- BUKA aplikasi di browser lewat UAS/index.html. Copy bagian yang diperlukan ke fragmen baca. -->
+<div class="table-responsive">
+    <table class="table"><thead><tr><th>Modul</th><th>Jumlah</th></tr></thead><tbody id="baris"></tbody></table>
+</div>
+<p id="pesan-baca">Memuat…</p>
+<script>
+    // Ubah alamat API dan sesuaikan nama kolom dengan Issue.
+    $.ajax({
+        url: base_url + 'contoh/baca.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            $('#pesan-baca').text(res.data.length ? '' : 'Belum ada data.');
+            $.each(res.data, function (i, row) {
+                let tr = $('<tr>');
+                tr.append($('<td>').text(row.nama));
+                tr.append($('<td>').text(row.jumlah));
+                $('#baris').append(tr);
+            });
+        },
+        error: function (xhr) {
+            $('#pesan-baca').text(xhr.responseJSON?.msg || 'Gagal memuat data.');
+        }
+    });
+</script>
