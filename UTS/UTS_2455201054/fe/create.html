@@ -1,0 +1,182 @@
+
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/backup/2624-pbp-sore/UTS/UTS_2455201054/fe/create.html -->
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Peserta | Kelas Renang</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+
+                        <div class="text-primary fw-semibold small mb-1">
+                            UTS PBP - 2455201054
+                        </div>
+
+                        <h1 class="h3 mb-4">Tambah Peserta</h1>
+
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+
+                            <!-- Nama peserta -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_peserta">
+                                    Nama peserta
+                                </label>
+                                <input type="text" class="form-control"
+                                       id="renang_peserta"
+                                       name="renang_peserta"
+                                       placeholder="Fajar Utama">
+                                <div class="error peserta small text-danger"></div>
+                            </div>
+
+                            <!-- Kelompok -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_level">
+                                    Kelompok
+                                </label>
+                                <select class="form-select"
+                                        id="renang_level"
+                                        name="renang_level">
+                                    <option value="">Pilih kelompok</option>
+                                    <option value="Dasar">Dasar</option>
+                                    <option value="Menengah">Menengah</option>
+                                    <option value="Lanjut">Lanjut</option>
+                                </select>
+                                <div class="error level small text-danger"></div>
+                            </div>
+
+                            <!-- Label lintasan -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_lintasan">
+                                    Label lintasan
+                                </label>
+                                <input type="text" class="form-control"
+                                       id="renang_lintasan"
+                                       name="renang_lintasan"
+                                       placeholder="L3-P"
+                                       maxlength="4">
+                                <div class="error lintasan small text-danger"></div>
+                            </div>
+
+                            <!-- Gaya renang -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_gaya">
+                                    Gaya renang
+                                </label>
+                                <select class="form-select"
+                                        id="renang_gaya"
+                                        name="renang_gaya">
+                                    <option value="">Pilih gaya renang</option>
+                                    <option value="Bebas">Bebas</option>
+                                    <option value="Dada">Dada</option>
+                                    <option value="Punggung">Punggung</option>
+                                </select>
+                                <div class="error gaya small text-danger"></div>
+                            </div>
+
+                            <!-- Target jarak -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_target">
+                                    Target jarak (meter)
+                                </label>
+                                <input type="number" class="form-control"
+                                       id="renang_target"
+                                       name="renang_target"
+                                       placeholder="100"
+                                       min="25"
+                                       max="1000"
+                                       step="25">
+                                <div class="error target small text-danger"></div>
+                            </div>
+
+                            <!-- Foto kartu latihan -->
+                            <div class="mb-3">
+                                <label class="form-label" for="renang_kartu">
+                                    Foto kartu latihan (opsional)
+                                </label>
+                                <input type="file" class="form-control"
+                                       id="renang_kartu"
+                                       name="renang_kartu"
+                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                <div class="form-text">
+                                    JPG, JPEG atau PNG, maksimal 2 MB.
+                                </div>
+                                <div class="error kartu small text-danger"></div>
+                            </div>
+
+                            <button id="simpan" type="submit" class="btn btn-primary">
+                                Simpan
+                            </button>
+
+                            <a href="select.html" class="btn btn-outline-secondary">
+                                Lihat Data
+                            </a>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+
+    <script>
+        // Tangani pengiriman form saat pengguna menekan tombol Simpan.
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+
+            // FormData mengumpulkan seluruh isian dan gambar berdasarkan atribut name.
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'create.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+
+                beforeSend: function () {
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none').text("");
+                    $('#simpan').prop('disabled', true);
+                },
+
+                success: function (response) {
+                    alert(response.msg);
+                    $('#myForm').trigger('reset');
+                },
+
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        $('#pesan')
+                            .removeClass('d-none')
+                            .text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
