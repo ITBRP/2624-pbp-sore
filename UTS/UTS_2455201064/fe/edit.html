@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Data Kemah | PBP Sore</title>
+
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body { background: #fff; color: #172b45; }
+
+        /* Kotak pembungkus form */
+        .kotak-form {
+            background: #f7f8fc;
+            border: 1px solid #d8e0ea;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .form-label { font-weight: 700; margin-bottom: .5rem; }
+
+        .form-control,
+        .form-select {
+            min-height: 58px;
+            padding: .75rem 1.15rem;
+            border-color: #c5d1df;
+            border-radius: 8px;
+            color: #172b45;
+        }
+
+        /* Tombol "Pilih file" mengikuti tinggi input */
+        input[type="file"].form-control { line-height: 2; }
+
+        input[type="file"].form-control::file-selector-button {
+            background: #fff;
+        }
+
+        @media (max-width: 576px) {
+            .kotak-form { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+<div class="row justify-content-center">
+<div class="col-lg-9">
+
+    <div class="text-primary fw-semibold small mb-1">PBP Kelas Sore</div>
+    <h1 class="h3 mb-3">Edit Data Kemah</h1>
+
+    <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+    <form id="myForm" enctype="multipart/form-data" novalidate>
+
+        <div class="kotak-form">
+            <div class="row g-3">
+
+                <!-- Nama Penyewa -->
+                <div class="col-12">
+                    <label class="form-label" for="kemah_penyewa">Nama penyewa</label>
+                    <input type="text" class="form-control" id="kemah_penyewa" name="kemah_penyewa">
+                    <div class="error penyewa small text-danger"></div>
+                </div>
+
+                <!-- Kode Unit -->
+                <div class="col-12">
+                    <label class="form-label" for="kemah_unit">Kode unit</label>
+                    <input type="text" class="form-control" id="kemah_unit" name="kemah_unit">
+                    <div class="error unit small text-danger"></div>
+                </div>
+
+                <!-- Lama Sewa -->
+                <div class="col-md-6">
+                    <label class="form-label" for="kemah_hari">Lama sewa (hari)</label>
+                    <input type="text" class="form-control" id="kemah_hari" name="kemah_hari">
+                    <div class="error hari small text-danger"></div>
+                </div>
+
+                <!-- Kapasitas -->
+                <div class="col-md-6">
+                    <label class="form-label" for="kemah_kapasitas">Kapasitas (orang)</label>
+                    <select class="form-select" id="kemah_kapasitas" name="kemah_kapasitas">
+                        <option value="">Pilih kapasitas</option>
+                        <option value="Dua">Dua</option>
+                        <option value="Empat">Empat</option>
+                        <option value="Enam">Enam</option>
+                    </select>
+                    <div class="error kapasitas small text-danger"></div>
+                </div>
+
+                <!-- Lokasi Berkemah -->
+                <div class="col-12">
+                    <label class="form-label" for="kemah_tujuan">Lokasi berkemah</label>
+                    <input type="text" class="form-control" id="kemah_tujuan" name="kemah_tujuan">
+                    <div class="error tujuan small text-danger"></div>
+                </div>
+
+                <!-- Foto Lama -->
+                <div class="col-12">
+                    <div class="form-label">Foto kondisi saat ini</div>
+                    <img id="gambar" src="" alt="Foto kondisi kemah" class="d-none rounded border" width="150">
+                    <div id="tanpaGambar" class="text-muted small">Belum ada foto.</div>
+                </div>
+
+                <!-- Foto Baru -->
+                <div class="col-12">
+                    <label class="form-label" for="kemah_kondisi">Ganti foto kondisi awal (opsional)</label>
+                    <input type="file" class="form-control" id="kemah_kondisi" name="kemah_kondisi" accept=".jpg,.jpeg,.png">
+                    <div class="form-text">
+                        JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika foto tidak ingin diganti.
+                    </div>
+                    <div class="error kondisi small text-danger"></div>
+
+                    <!-- Preview Foto Baru -->
+                    <img id="preview" src="" alt="Preview foto baru" class="d-none rounded border mt-2" width="150">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tombol -->
+        <div class="d-flex gap-2 mt-3">
+            <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+        </div>
+
+    </form>
+
+</div>
+</div>
+</div>
+
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+
+// Ambil ID dari URL
+let id = new URLSearchParams(window.location.search).get('id');
+
+// Periksa ID
+if (!id || !/^[1-9][0-9]*$/.test(id)) {
+    $('#pesan').removeClass('d-none').text('ID data tidak valid');
+} else {
+
+    // Ambil data kemah berdasarkan ID
+    $.ajax({
+        url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+        type: 'GET',
+
+        success: function(res) {
+            let row = res.data;
+
+            // Isi form dengan data lama
+            $('#kemah_penyewa').val(row.penyewa);
+            $('#kemah_unit').val(row.unit);
+            $('#kemah_hari').val(row.hari);
+            $('#kemah_kapasitas').val(row.kapasitas);
+            $('#kemah_tujuan').val(row.tujuan);
+
+            // Tampilkan foto lama
+            if (row.kondisi_url) {
+                $('#gambar').attr('src', row.kondisi_url).removeClass('d-none');
+                $('#tanpaGambar').addClass('d-none');
+            }
+
+            // Aktifkan tombol setelah data berhasil dimuat
+            $('#simpan').prop('disabled', false);
+        },
+
+        error: function(xhr) {
+            $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+        }
+    });
+
+}
+
+// Preview gambar baru
+$('#kemah_kondisi').on('change', function() {
+    let file = this.files[0];
+
+    if (file) {
+        $('#preview').attr('src', URL.createObjectURL(file)).removeClass('d-none');
+    } else {
+        $('#preview').attr('src', '').addClass('d-none');
+    }
+});
+
+// Kirim perubahan data
+$('#myForm').on('submit', function(e) {
+
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    $.ajax({
+        url: base_url + 'update.php?id=' + encodeURIComponent(id),
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+
+        beforeSend: function() {
+            $('.error').text('');
+            $('#pesan').addClass('d-none');
+            $('#simpan').prop('disabled', true).text('Menyimpan...');
+        },
+
+        success: function(response) {
+            alert(response.msg);
+            window.location.href = 'select.html';
+        },
+
+        error: function(xhr) {
+            let response = xhr.responseJSON;
+
+            if (response && response.errors) {
+                Object.entries(response.errors).forEach(([key, val]) => {
+                    $('.error.' + key).text(val);
+                });
+            } else {
+                $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+            }
+        },
+
+        complete: function() {
+            $('#simpan').prop('disabled', false).text('Simpan Perubahan');
+        }
+    });
+
+});
+
+</script>
+
+</body>
+</html>
