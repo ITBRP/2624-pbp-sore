@@ -1,0 +1,176 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Resep Kopi | PBP Sore</title>
+
+    <!-- Bootstrap mengatur tampilan halaman -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="text-primary fw-semibold small mb-1">
+                        PBP Kelas Sore
+                    </div>
+
+                    <h1 class="h3 mb-4">Tambah Resep Kopi</h1>
+
+                    <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="myForm" enctype="multipart/form-data" novalidate>
+
+                        <!-- Nama minuman -->
+                        <div class="mb-3">
+                            <label class="form-label" for="seduh_minuman">
+                                Nama Minuman
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="seduh_minuman" name="seduh_minuman">
+                            <div class="error minuman small text-danger"></div>
+                        </div>
+
+                        <!-- Kode resep -->
+                        <div class="mb-3">
+                            <label class="form-label" for="seduh_resep">
+                                Kode Resep
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="seduh_resep" name="seduh_resep">
+                            <div class="error resep small text-danger"></div>
+                        </div>
+
+                        <!-- Takaran -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                            <label class="form-label" for="seduh_takaran">
+                                Takaran (gram)
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="seduh_takaran" name="seduh_takaran">
+                            <div class="error takaran small text-danger"></div>
+                        </div>
+
+                        <!-- Metode seduh -->
+                         <div class="col-md-6 mb-3">
+                            <label class="form-label" for="seduh_metode">
+                                Metode Seduh
+                            </label>
+                            <select class="form-select"
+                                    id="seduh_metode" name="seduh_metode">
+                                <option value="">Pilih metode</option>
+                                <option value="Tubruk">Tubruk</option>
+                                <option value="Espreso">Espreso</option>
+                                <option value="Filter">Filter</option>
+                            </select>
+                            <div class="error metode small text-danger"></div>
+                        </div>
+
+                        <!-- Langkah pembuatan -->
+                        <div class="mb-3">
+                            <label class="form-label" for="seduh_langkah">
+                                Langkah Pembuatan
+                            </label>
+                            <textarea class="form-control"
+                                      id="seduh_langkah"
+                                      name="seduh_langkah"></textarea>
+                            <div class="error langkah small text-danger"></div>
+                        </div>
+
+                        <!-- Gambar hasil -->
+                        <div class="mb-3">
+                            <label class="form-label" for="seduh_hasil">
+                                Gambar Hasil (Opsional)
+                            </label>
+                            <input type="file" class="form-control"
+                                   id="seduh_hasil" name="seduh_hasil"
+                                   accept=".jpg,.jpeg,.png">
+                            <div class="form-text">
+                                JPG, JPEG atau PNG, maksimal 2 MB.
+                            </div>
+                            <div class="error hasil small text-danger"></div>
+                        </div>
+<div class="mt-3">
+                        <button id="simpan" type="submit" class="btn btn-primary">
+                            Simpan Resep
+                        </button>
+  
+
+                        <a href="select.html" class="btn btn-outline-secondary">
+                            Lihat Data
+                        </a>
+</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery dan alamat backend -->
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+    // Tangani pengiriman form menggunakan AJAX.
+    $('#myForm').on('submit', function (e) {
+
+        // Cegah halaman dimuat ulang.
+        e.preventDefault();
+
+        // Ambil seluruh isian form termasuk file gambar.
+        let formData = new FormData(this);
+
+        $.ajax({
+            // Kirim data ke create.php.
+            url: base_url + 'create.php',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+
+            // Bersihkan pesan lama dan nonaktifkan tombol.
+            beforeSend: function () {
+                $('.error').text("");
+                $('#pesan').addClass('d-none');
+                $('#simpan').prop('disabled', true);
+            },
+
+            // Jika data berhasil disimpan.
+            success: function (response) {
+                alert(response.msg);
+                $('#myForm').trigger('reset');
+            },
+
+            // Jika validasi atau proses gagal.
+            error: function (xhr) {
+                let response = xhr.responseJSON;
+
+                if (response && response.errors) {
+                    Object.entries(response.errors).forEach(([key, val]) => {
+                        $(`.error.${key}`).text(val);
+                    });
+                } else {
+                    $('#pesan')
+                        .removeClass('d-none')
+                        .text(response?.msg || 'Data gagal disimpan');
+                }
+            },
+
+            // Aktifkan kembali tombol setelah request selesai.
+            complete: function () {
+                $('#simpan').prop('disabled', false);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,181 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Resep Kopi | PBP Sore</title>
+
+    <!-- Bootstrap mengatur tampilan halaman -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-11">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="text-primary fw-semibold small mb-1">
+                        PBP Kelas Sore
+                    </div>
+                    <h1 class="h3 mb-0">Data Resep Kopi</h1>
+                </div>
+
+                <a href="create.html" class="btn btn-primary">
+                    Tambah Resep
+                </a>
+            </div>
+
+            <!-- Pesan ditampilkan jika ada proses berhasil atau gagal -->
+            <div id="pesan" class="alert d-none" role="alert"></div>
+
+            <!-- Tabel responsif pada layar kecil -->
+            <div class="table-responsive rounded border shadow-sm">
+                <table class="table table-hover align-middle mb-0" id="myTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Minuman</th>
+                            <th>Kode Resep</th>
+                            <th>Takaran (gram)</th>
+                            <th>Metode Seduh</th>
+                            <th>Langkah Pembuatan</th>
+                            <th>Gambar Sajian</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <!-- Data dari API ditampilkan di sini -->
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- jQuery dan alamat backend -->
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+
+<script>
+    // Muat daftar resep saat halaman dibuka.
+    showTable();
+
+    function showTable() {
+        $.ajax({
+            // GET meminta daftar resep dari backend.
+            url: base_url + "select.php",
+            type: "GET",
+
+            success: function(res) {
+                // Pilih bagian tbody untuk menampilkan data.
+                let tbody = $('#myTable tbody');
+
+                // Kosongkan tabel agar data tidak tampil berulang.
+                tbody.empty();
+
+                // Jika data kosong, tampilkan pesan.
+                if (res.data.length == 0) {
+                    tbody.append(`
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                Belum ada data resep kopi.
+                            </td>
+                        </tr>
+                    `);
+                }
+
+                // Tampilkan setiap resep kopi dari database.
+                $.each(res.data, function(index, row) {
+
+                    // Ubah karakter khusus menjadi teks agar tidak dianggap HTML.
+                    $.each(row, function(key, val) {
+                        if (typeof val == 'string') {
+                            row[key] = $('<div>').text(val).html();
+                        }
+                    });
+
+                    // Jika tidak ada gambar, tampilkan tanda hubung.
+                    let gambar = '-';
+
+                    if (row.hasil_url) {
+                        gambar = `
+                            <img src="${row.hasil_url}"
+                                 width="64"
+                                 class="rounded"
+                                 alt="Gambar Sajian">
+                        `;
+                    }
+
+                    // Tambahkan data resep ke dalam tabel.
+                    tbody.append(`
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${row.minuman}</td>
+                            <td>${row.resep}</td>
+                            <td>${row.takaran}</td>
+                            <td>${row.metode}</td>
+                            <td>${row.langkah}</td>
+                            <td>${gambar}</td>
+                            <td class="text-nowrap">
+                                <a href="edit.html?id=${row.id}"
+                                   class="btn btn-sm btn-success">
+                                    Edit
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-danger btn-hapus"
+                                        id="${row.id}">
+                                    Hapus
+                                </button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            },
+
+            error: function(xhr) {
+                // Tampilkan pesan jika daftar gagal dimuat.
+                alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+    }
+
+    // Tangani klik tombol Hapus pada setiap baris.
+    $(document).on('click', '.btn-hapus', function() {
+
+        // Ambil ID resep yang dipilih.
+        let idData = $(this).attr('id');
+
+        // Minta konfirmasi sebelum menghapus data.
+        if (confirm("Anda yakin menghapus resep kopi ini?")) {
+
+            $.ajax({
+                // Kirim ID ke delete.php.
+                url: base_url + "delete.php?id=" + encodeURIComponent(idData),
+                type: "DELETE",
+
+                success: function(res) {
+                    // Tampilkan pesan berhasil.
+                    $('#pesan')
+                        .attr('class', 'alert alert-success')
+                        .text(res.msg);
+
+                    // Muat ulang tabel setelah data dihapus.
+                    showTable();
+                },
+
+                error: function(xhr) {
+                    // Tampilkan pesan jika penghapusan gagal.
+                    alert(xhr.responseJSON?.msg || 'Data gagal dihapus');
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
