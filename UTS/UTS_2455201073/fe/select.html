@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Distribusi Bibit</title>
+  <link href="assets/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/custom.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-success shadow-sm">
+    <div class="container"><a class="navbar-brand fw-semibold" href="select.html">Distribusi Bibit</a><span class="navbar-text text-white">UTS PBP · 2455201073</span></div>
+  </nav>
+  <main class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div><h1 class="h3 fw-bold mb-1">Data Distribusi Bibit</h1><p class="text-secondary mb-0">Daftar penyerahan bibit, diurutkan dari data terbaru.</p></div>
+      <a class="btn btn-success" href="create.html">+ Tambah distribusi</a>
+    </div>
+    <div id="pageMessage" class="alert d-none" role="alert"></div>
+    <div id="loadingMessage" class="text-center text-secondary py-5">Memuat data...</div>
+    <div id="emptyMessage" class="empty-state card border-0 shadow-sm text-center d-none"><div class="card-body py-5"><div class="display-6 mb-2">🌱</div><h2 class="h5">Belum ada data distribusi</h2><p class="text-secondary mb-3">Tambahkan data pertama untuk mulai mencatat penyerahan bibit.</p><a class="btn btn-success" href="create.html">Tambah data</a></div></div>
+    <div id="bibitList" class="row g-4"></div>
+  </main>
+  <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header"><h2 class="modal-title h5 fw-bold" id="detailModalTitle">Detail Distribusi Bibit</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body" id="detailModalBody"><div class="text-center text-secondary">Memuat detail...</div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/bootstrap.bundle.min.js"></script>
+  <script src="assets/jquery.min.js"></script>
+  <script src="assets/env.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/select.js"></script>
+</body>
+</html>

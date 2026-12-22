@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubah Distribusi Bibit</title>
+  <link href="assets/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/custom.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-success shadow-sm">
+    <div class="container"><a class="navbar-brand fw-semibold" href="select.html">Distribusi Bibit</a><span class="navbar-text text-white">UTS PBP · 2455201073</span></div>
+  </nav>
+  <main class="container py-5">
+    <div class="form-shell card border-0 shadow-sm mx-auto">
+      <div class="card-body p-4 p-md-5">
+        <div class="mb-4 text-center">
+          <h1 class="h3 fw-bold">Ubah Distribusi Bibit</h1>
+          <p class="text-secondary mb-0">Perbarui data. Kosongkan pilihan foto untuk mempertahankan gambar lama.</p>
+        </div>
+        <div id="pageMessage" class="alert d-none" role="alert"></div>
+        <div id="loadingMessage" class="text-center text-secondary py-3">Memuat detail data...</div>
+        <form id="bibitForm" class="d-none" enctype="multipart/form-data" novalidate>
+          <div class="row g-3">
+            <div class="col-12"><label for="bibit_penerima" class="form-label">Kelompok penerima</label><input class="form-control" type="text" id="bibit_penerima" name="bibit_penerima"><div class="invalid-feedback"></div></div>
+            <div class="col-12"><label for="bibit_tanaman" class="form-label">Nama tanaman</label><input class="form-control" type="text" id="bibit_tanaman" name="bibit_tanaman"><div class="invalid-feedback"></div></div>
+            <div class="col-md-6"><label for="bibit_wilayah" class="form-label">Kode wilayah</label><input class="form-control" type="text" id="bibit_wilayah" name="bibit_wilayah"><div class="invalid-feedback"></div></div>
+            <div class="col-md-6"><label for="bibit_jumlah" class="form-label">Jumlah bibit</label><input class="form-control" type="text" id="bibit_jumlah" name="bibit_jumlah"><div class="invalid-feedback"></div></div>
+            <div class="col-12"><label for="bibit_media" class="form-label">Media tanam</label><select class="form-select" id="bibit_media" name="bibit_media"><option value="">Pilih media tanam</option><option value="Polibag">Polibag</option><option value="Pot">Pot</option><option value="Tray">Tray</option></select><div class="invalid-feedback"></div></div>
+            <div class="col-12">
+              <label class="form-label d-block">Foto saat ini</label>
+              <div id="currentImageWrap" class="current-image-wrap mb-2"><span class="text-secondary">Tidak ada gambar tersimpan.</span></div>
+              <label for="bibit_serah" class="form-label">Ganti foto serah terima <span class="text-secondary fw-normal">(opsional)</span></label>
+              <input class="form-control" type="file" id="bibit_serah" name="bibit_serah" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+              <div class="invalid-feedback"></div><div class="form-text">Format JPG, JPEG, atau PNG. Ukuran maksimal 2 MB. Tanpa file baru, foto lama dipertahankan.</div>
+            </div>
+          </div>
+          <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+            <a class="btn btn-outline-secondary" href="select.html">Kembali ke daftar</a>
+            <button class="btn btn-success px-4" type="submit" id="submitButton">Simpan perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="assets/jquery.min.js"></script>
+  <script src="assets/env.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/edit.js"></script>
+</body>
+</html>
