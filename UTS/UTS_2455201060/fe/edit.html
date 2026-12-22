@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Paket Wisata | UTS PBP Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background:#fff; color:#172b45; font-family:"Segoe UI",system-ui,sans-serif; font-size:13px; }
+        .wrap { max-width:972px; margin:0 auto; padding:24px 12px; }
+        .kotak { background:#f6f8fc; border:1px solid #d8dee9; border-radius:8px; padding:20px 20px 15px; }
+        .kotak .row { --bs-gutter-x:16px; --bs-gutter-y:15px; }
+        .kotak .form-label { font-weight:700; margin-bottom:7px; line-height:1.4; }
+        .kotak .form-control, .kotak .form-select { font-size:13px; color:#172b45; border-color:#c3cede; border-radius:5px; padding-top:9px; padding-bottom:9px; min-height:39px; line-height:19px; }
+        .kotak textarea.form-control { height:62px; }
+        .kotak input[type=file]::file-selector-button { background:transparent !important; color:#51607a; border-right:1px solid #d8dee9; padding-top:9px; padding-bottom:9px; margin-top:-9px; margin-bottom:-9px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1 class="h5 fw-bold mb-3">Edit Paket Wisata Desa</h1>
+                        <!-- Pesan umum muncul di sini. Pesan untuk masing-masing isian muncul di bawah inputnya. -->
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <!-- Atribut name menentukan nama data yang diterima PHP, misalnya tur_paket. -->
+                        <!-- multipart/form-data memungkinkan pengiriman file. novalidate menonaktifkan validasi bawaan browser. -->
+                        <form id="myForm"  enctype="multipart/form-data" novalidate>
+                            <!-- row g-3 menyusun kolom berdampingan di layar lebar. Di layar sempit, setiap kolom turun menjadi satu susunan vertikal. -->
+                            <div class="kotak"><div class="row">
+                                <div class="col-12">
+                                    <!-- Atribut for pada label mengarah ke id input agar klik pada label memindahkan fokus ke input. -->
+                                    <label class="form-label" for="tur_paket">Nama paket</label>
+                                    <input type="text" class="form-control" id="tur_paket" name="tur_paket">
+                                    <!-- Jika API mengirim errors.paket, jQuery menulis pesannya ke elemen .error.paket ini. -->
+                                    <div class="error paket small text-danger"></div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="tur_rute">Jenis rute</label>
+                                    <!-- Browser menampilkan teks pilihan. Nilai pada atribut value yang dikirim ke PHP. -->
+                                    <select class="form-select" id="tur_rute" name="tur_rute">
+                                        <option value="Alam">Alam</option>
+                                        <option value="Budaya">Budaya</option>
+                                        <option value="Kuliner">Kuliner</option>
+                                    </select>
+                                    <div class="error rute small text-danger"></div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="tur_kapasitas">Batas tamu</label>
+                                    <input type="text" class="form-control" id="tur_kapasitas" name="tur_kapasitas">
+                                    <div class="error kapasitas small text-danger"></div>
+                                </div>
+                                <div class="col-12">
+                                    <!-- Label Titik kumpul terhubung ke input name tur_pos. PHP membalas pesan errors.pos, lalu jQuery menampilkannya di .error.pos. -->
+                                    <label class="form-label" for="tur_pos">Titik kumpul</label>
+                                    <input type="text" class="form-control" id="tur_pos" name="tur_pos">
+                                    <div class="error pos small text-danger"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="tur_agenda">Agenda utama</label>
+                                    <textarea class="form-control" id="tur_agenda" name="tur_agenda" rows="3"></textarea>
+                                    <div class="error agenda small text-danger"></div>
+                                </div>
+                                <div class="col-12">
+                                    <!-- Gambar lama ditampilkan di sini agar pengguna bisa melihatnya sebelum memilih pengganti. -->
+                                    <label class="form-label d-block" for="tur_panorama">Foto rute (opsional)</label>
+                                    <!-- PHP membaca gambar dari $_FILES dan membaca isian teks dari $_POST. -->
+                                    <input type="file" class="form-control" id="tur_panorama" name="tur_panorama">
+                                    <img id="gambar" alt="Gambar saat ini" class="d-none rounded mt-2" width="100">
+<div class="error panorama small text-danger"></div>
+                                </div>
+                            </div></div>
+                            <div class="mt-3">
+<button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                                    <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                            </div>
+                        </form>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // window.location.search berisi bagian URL mulai dari tanda tanya. URLSearchParams membaca nilai id.
+        // Pada alamat edit.html?id=5, nilai 5 menentukan data yang akan diambil dan diubah.
+        let id = new URLSearchParams(window.location.search).get('id');
+        $.ajax({
+            // Minta satu data dengan GET. encodeURIComponent menjaga nilai id tetap menjadi satu parameter URL.
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function(res) {
+                // Baca data dari JSON. Contohnya, .val(row.paket) mengisi input #tur_paket.
+                let row = res.data;
+                $('#tur_paket').val(row.paket);
+                $('#tur_rute').val(row.rute);
+                $('#tur_kapasitas').val(row.kapasitas);
+                $('#tur_pos').val(row.pos);
+                $('#tur_agenda').val(row.agenda);
+                // Jika ada gambar, atur alamatnya pada src dan hapus d-none agar gambar terlihat.
+                if (row.panorama_url) {
+                    $('#gambar').attr('src', row.panorama_url).removeClass('d-none');
+                }
+                // Aktifkan tombol setelah form berisi data dari server.
+                $('#simpan').prop('disabled', false);
+            },
+            error: function(xhr) {
+                // Jika ID tidak ditemukan, tampilkan pesan dan biarkan tombol simpan tetap nonaktif.
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        // Tangani pengiriman form saat pengguna menekan tombol Simpan atau Enter pada isian teks.
+        $('#myForm').on('submit', function (e) {
+            // Cegah halaman dimuat ulang karena form akan dikirim lewat AJAX.
+            e.preventDefault();
+            // Di sini this menunjuk ke form. FormData mengumpulkan isian dan gambar berdasarkan atribut name.
+            let formData = new FormData(this);
+
+            $.ajax({
+                // Kirim isian terbaru lewat POST. ID pada URL menentukan baris yang diubah oleh update.php.
+                url: base_url+'update.php?id='+encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                // processData bernilai false agar jQuery tidak mengubah FormData menjadi teks.
+                processData: false,
+                // Biarkan browser mengatur Content-Type beserta pemisah antarbagian form.
+                contentType: false,
+                // Bersihkan pesan sebelumnya dan matikan tombol sementara agar form tidak terkirim dua kali.
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                // Setelah berhasil, kembali ke daftar agar pengguna bisa melihat hasil perubahan.
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    // Jika API mengirim status gagal, baca JSON dari xhr.responseJSON untuk mengetahui penyebabnya.
+                    let response = xhr.responseJSON;
+                    if(response && response.errors){
+                        // Object.entries memisahkan nama kolom (key) dan pesannya (val). Jika key berisi name, pilih .error.name.
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    }else{
+                        // Untuk kesalahan umum, tampilkan pesan API atau pesan cadangan jika respons tidak berisi JSON.
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                // Bagian ini berjalan setelah permintaan selesai, baik berhasil maupun gagal. Aktifkan kembali tombol.
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
