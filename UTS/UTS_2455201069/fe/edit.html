@@ -1,0 +1,128 @@
+<!-- Buka lewat XAMPP: http://localhost/NAMA_FOLDER_REPO/UTS/UTS_2455201069/fe/select.html -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Pengiriman | Pengiriman Paket</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <!-- Form diletakkan di tengah halaman; pada layar sempit kolom tersusun vertikal. -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="h3 mb-4">Edit Pengiriman Paket</h1>
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <!-- novalidate: pesan validasi sepenuhnya dari API PHP, bukan dari browser. -->
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_resi">Nomor resi</label>
+                                <input type="text" class="form-control" id="kirim_resi" name="kirim_resi" placeholder="ID492681">
+                                <div class="error resi small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_jenis">Jenis pengiriman</label>
+                                <select class="form-select" id="kirim_jenis" name="kirim_jenis">
+                                    <option value="">Pilih jenis pengiriman</option>
+                                    <option value="Reguler">Reguler</option>
+                                    <option value="Kilat">Kilat</option>
+                                </select>
+                                <div class="error jenis small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_penerima">Nama penerima</label>
+                                <input type="text" class="form-control" id="kirim_penerima" name="kirim_penerima" placeholder="Siti Farah">
+                                <div class="error penerima small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_berat">Berat (gram)</label>
+                                <input type="text" class="form-control" id="kirim_berat" name="kirim_berat" placeholder="850">
+                                <div class="error berat small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_alamat">Alamat tujuan</label>
+                                <textarea class="form-control" id="kirim_alamat" name="kirim_alamat" rows="3" placeholder="Jalan Melati 12, Bandung"></textarea>
+                                <div class="error alamat small text-danger"></div>
+                            </div>
+                            <img id="gambar" alt="Foto kemasan saat ini" class="d-none rounded mb-2" width="100">
+                            <div class="mb-3">
+                                <label class="form-label" for="kirim_paket">Foto kemasan (opsional)</label>
+                                <input type="file" class="form-control" id="kirim_paket" name="kirim_paket">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika gambar tetap sama.</div>
+                                <div class="error paket small text-danger"></div>
+                            </div>
+                            <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Ambil id dari URL (edit.html?id=1), lalu isi form dari API detail.
+        let id = new URLSearchParams(window.location.search).get('id');
+        $.ajax({
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function(res) {
+                let row = res.data;
+                $('#kirim_resi').val(row.resi);
+                $('#kirim_jenis').val(row.jenis);
+                $('#kirim_penerima').val(row.penerima);
+                $('#kirim_berat').val(row.berat);
+                $('#kirim_alamat').val(row.alamat);
+                if (row.paket_url) {
+                    $('#gambar').attr('src', row.paket_url).removeClass('d-none');
+                }
+                $('#simpan').prop('disabled', false);
+            },
+            error: function(xhr) {
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url+'update.php?id='+encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if(response && response.errors){
+                        // Tulis tiap pesan ke elemen .error.<kolom> di bawah input yang salah. Isian lain tetap.
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    }else{
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
