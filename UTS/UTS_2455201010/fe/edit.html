@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ubah reservasi | Reservasi Barbershop</title>
+    <!-- Bootstrap mengatur komponen dasar. Gaya tambahan halaman ada di bawahnya. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Gaya dasar ini berdiri sendiri, jadi letak kotak dan tombol tetap benar walau Bootstrap gagal dimuat. */
+        *,*::before,*::after{box-sizing:border-box}
+        :root{--ink:#14213D;--ink-dark:#0C1630;--merah:#C8372D;--biru:#2A5DA8;--kertas:#F4F6F9;--garis:#DDE2EA;--redup:#5B6578}
+        body{margin:0;background:var(--kertas);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+        /* Garis tiang barbershop di paling atas halaman. */
+        .tiang{height:6px;background:repeating-linear-gradient(-45deg,var(--merah) 0 10px,#fff 10px 20px,var(--biru) 20px 30px,#fff 30px 40px)}
+        .halaman{max-width:560px;margin:0 auto;padding:24px 16px}
+        .halaman-lebar{max-width:860px;padding-top:32px}
+        .panel{background:#fff;border:1px solid var(--garis);border-radius:14px}
+        .kotak{padding:24px;box-shadow:0 1px 3px rgba(20,33,61,.1)}
+        h1,h2{margin:0}
+        .judul{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+        .redup{color:var(--redup)}
+        .isian{margin:0}
+        /* Dua kolom di layar lebar, satu kolom di layar sempit. */
+        .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+        .penuh{grid-column:1 / -1}
+        .halaman-form{max-width:720px}
+        .form-halaman{background:#fff}
+        .form-halaman .kotak{background:#F7F8FC}
+        @media (max-width:600px){
+            .grid-form{grid-template-columns:1fr}
+        }
+        .form-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+        .form-control,.form-select{display:block;width:100%;font:inherit;color:var(--ink);background-color:#fff;border:1px solid #C9D0DC;border-radius:8px;padding:.65rem .8rem;line-height:1.5}
+        .form-control[type=file]{padding:.5rem .6rem}
+        /* Panah dropdown dibuat sendiri agar tidak hilang. */
+        :root{--panah:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2314213D' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e")}
+        .form-select,.form-select.is-invalid:not([multiple]):not([size]){-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:var(--panah);background-repeat:no-repeat;background-position:right .8rem center;background-size:16px 12px;padding-right:2.4rem}
+        .form-control:focus,.form-select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 .2rem rgba(20,33,61,.15)}
+        .form-control.is-invalid,.form-select.is-invalid{border-color:#B42318}
+        .form-control.is-invalid{background-image:none;padding-right:.8rem}
+        .form-text{font-size:.85rem;color:var(--redup);margin-top:.3rem}
+        /* Pesan validasi dari API muncul di sini, tepat di bawah input yang salah. */
+        .error{color:#B42318;font-size:.85rem;margin-top:.3rem}
+        .error:empty{display:none}
+        .d-none{display:none !important}
+        .alert{padding:.75rem 1rem;border-radius:8px;margin-bottom:16px;border:1px solid transparent}
+        .alert-success{background:#E8F5EC;color:#1E5C32;border-color:#BFE0CB}
+        .alert-danger{background:#FCEBEA;color:#8F1F18;border-color:#F2C5C1}
+        .btn{display:inline-block;font:inherit;font-weight:600;line-height:1.5;padding:.6rem 1.1rem;border:1px solid transparent;border-radius:8px;text-decoration:none;text-align:center;cursor:pointer;vertical-align:middle}
+        .btn:focus-visible{outline:2px solid var(--biru);outline-offset:2px}
+        .btn-sm{padding:.3rem .7rem;font-size:.875rem}
+        .btn-ink{background:var(--ink);color:#fff;border-color:var(--ink)}
+        .btn-ink:hover,.btn-ink:active{background:var(--ink-dark);border-color:var(--ink-dark);color:#fff}
+        .btn-quiet{background:#fff;color:var(--ink);border-color:#C9D0DC}
+        .btn-quiet:hover,.btn-quiet:active{background:#EEF1F6;border-color:#B5BECD;color:var(--ink)}
+        .btn-hapus{background:#fff;color:var(--merah);border-color:#EFC4C0}
+        .btn-hapus:hover,.btn-hapus:active{background:#FBECEB;border-color:#E5A8A2;color:#9F2820}
+        .baris-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+        .pratinjau{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+        .pratinjau img{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--garis)}
+        .pratinjau span{font-size:.85rem;color:var(--redup)}
+        .kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+        #jumlah{margin:.25rem 0 0}
+        /* Daftar antrean: satu baris per reservasi. */
+        .antrean{list-style:none;margin:0;padding:0;overflow:hidden}
+        .antrean li{display:grid;grid-template-columns:56px 1fr auto auto;gap:8px 16px;align-items:center;padding:14px 18px}
+        .antrean li+li{border-top:1px solid var(--garis)}
+        .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--garis)}
+        .thumb-kosong{display:flex;align-items:center;justify-content:center;background:#EEF1F6;color:var(--redup);font-weight:700;font-size:1.3rem}
+        .nama{font-weight:600;font-size:1.05rem;line-height:1.3}
+        .meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.88rem;color:var(--redup);margin-top:3px}
+        .layanan{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+        .layanan-Potong{background:#E6EEF9;color:#1F4A87}
+        .layanan-Cukur{background:#FBE9E7;color:#9F2820}
+        .layanan-Lengkap{background:var(--ink);color:#fff}
+        .jam{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding:0 8px}
+        .aksi{display:flex;gap:6px}
+        .kosong{text-align:center;padding:40px 24px}
+        .kosong .tiang{width:72px;border-radius:3px;margin:0 auto 18px}
+        .kosong h2{font-size:1.15rem;margin-bottom:6px}
+        .kosong p{margin:0 0 16px}
+        @media (max-width:640px){
+            .antrean li{grid-template-columns:56px 1fr auto}
+            .aksi{grid-column:1 / -1}
+            .aksi .btn{flex:1}
+        }
+    </style>
+</head>
+<body class="form-halaman">
+    <div class="tiang"></div>
+    <main class="halaman halaman-form">
+        <div class="panel kotak">
+            <h1 class="judul" style="margin-bottom:24px">Ubah reservasi</h1>
+            <div id="pesan" class="alert d-none" role="alert"></div>
+            <!-- novalidate mematikan validasi bawaan browser. Semua pesan berasal dari API. -->
+            <form id="myForm" enctype="multipart/form-data" novalidate>
+                    <div class="grid-form">
+                    <div class="isian">
+                        <label class="form-label" for="pangkas_pelanggan">Nama pelanggan</label>
+                        <input type="text" class="form-control" id="pangkas_pelanggan" name="pangkas_pelanggan" placeholder="Dimas Budi" autocomplete="off">
+                        <div class="error" data-field="pelanggan"></div>
+                    </div>
+                    <div class="isian">
+                        <label class="form-label" for="pangkas_jam">Jam kedatangan</label>
+                        <input type="text" class="form-control" id="pangkas_jam" name="pangkas_jam" placeholder="14:30" autocomplete="off">
+                        <div class="error" data-field="jam"></div>
+                    </div>
+                    <div class="isian penuh">
+                        <label class="form-label" for="pangkas_layanan">Layanan</label>
+                        <select class="form-select" id="pangkas_layanan" name="pangkas_layanan">
+                            <option value="">Pilih layanan</option>
+                            <option value="Potong">Potong</option>
+                            <option value="Cukur">Cukur</option>
+                            <option value="Lengkap">Lengkap</option>
+                        </select>
+                        <div class="error" data-field="layanan"></div>
+                    </div>
+                    <div class="isian">
+                        <label class="form-label" for="pangkas_kursi">Nomor kursi</label>
+                        <input type="text" class="form-control" id="pangkas_kursi" name="pangkas_kursi" placeholder="3" autocomplete="off" inputmode="numeric">
+                        <div class="error" data-field="kursi"></div>
+                    </div>
+                    <div class="isian">
+                        <label class="form-label" for="pangkas_kapster">Kapster</label>
+                        <select class="form-select" id="pangkas_kapster" name="pangkas_kapster">
+                            <option value="">Pilih kapster</option>
+                            <option value="Bayu">Bayu</option>
+                            <option value="Deni">Deni</option>
+                            <option value="Rudi">Rudi</option>
+                        </select>
+                        <div class="error" data-field="kapster"></div>
+                    </div>
+                    <div class="isian penuh">
+                        <label class="form-label" for="pangkas_referensi">Contoh gaya rambut (opsional)</label>
+                        <div id="pratinjau" class="pratinjau d-none"><img id="gambar" alt="Gambar referensi"><span id="keterangan"></span></div>
+                        <input type="file" class="form-control" id="pangkas_referensi" name="pangkas_referensi">
+                        <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika gambar tidak diganti.</div>
+                        <div class="error" data-field="referensi"></div>
+                    </div>
+                    </div>
+                    <div class="baris-tombol">
+                        <button id="simpan" type="submit" class="btn btn-ink">Simpan perubahan</button>
+                        <a href="select.html" class="btn btn-quiet">Batal</a>
+                    </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Tampilkan pesan umum di atas form. attr('class') mengganti seluruh class sehingga d-none ikut hilang.
+        function tampilPesan(jenis, teks){
+            $('#pesan').attr('class', 'alert alert-' + jenis).text(teks);
+            $('#pesan')[0].scrollIntoView({block: 'nearest'});
+        }
+        // Bersihkan semua pesan error lama sebelum permintaan baru dikirim.
+        function bersihkanError(){
+            $('.error').text('');
+            $('.is-invalid').removeClass('is-invalid');
+            $('#pesan').addClass('d-none');
+        }
+        // errors dari API memakai nama kolom (jam). Nama inputnya pangkas_ + nama kolom (pangkas_jam).
+        function tampilError(xhr, pesanCadangan){
+            let response = xhr.responseJSON;
+            if(response && response.errors){
+                Object.entries(response.errors).forEach(([key, val]) => {
+                    $('.error[data-field="' + key + '"]').text(val);
+                    $('[name="pangkas_' + key + '"]').addClass('is-invalid');
+                });
+            }else{
+                let teks = response?.msg || (xhr.status === 0 ? 'Server tidak bisa dihubungi. Pastikan Apache dan MySQL di XAMPP sudah berjalan.' : pesanCadangan);
+                tampilPesan('danger', teks);
+            }
+        }
+
+        // ID diambil dari alamat halaman, misalnya edit.html?id=5.
+        let id = new URLSearchParams(window.location.search).get('id') || '';
+        let urlLama = '';
+        let urlPratinjau = null;
+
+        // Isi form dengan data lama dari API detail.
+        $.ajax({
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function(res){
+                let row = res.data;
+                $('#pangkas_pelanggan').val(row.pelanggan);
+                $('#pangkas_jam').val(row.jam);
+                $('#pangkas_layanan').val(row.layanan);
+                $('#pangkas_kursi').val(row.kursi);
+                $('#pangkas_kapster').val(row.kapster);
+                if(row.referensi_url){
+                    urlLama = row.referensi_url;
+                    $('#gambar').attr('src', urlLama);
+                    $('#keterangan').text('Gambar saat ini');
+                    $('#pratinjau').removeClass('d-none');
+                }
+            },
+            error: function(xhr){
+                tampilError(xhr, 'Data gagal dimuat');
+            }
+        });
+
+        // Jika memilih file baru, tampilkan pratinjaunya. Jika dibatalkan, kembali ke gambar lama.
+        $('#pangkas_referensi').on('change', function(){
+            if(urlPratinjau){ URL.revokeObjectURL(urlPratinjau); urlPratinjau = null; }
+            let file = this.files[0];
+            if(file && file.type.startsWith('image/')){
+                urlPratinjau = URL.createObjectURL(file);
+                $('#gambar').attr('src', urlPratinjau);
+                $('#keterangan').text('Gambar baru, belum disimpan');
+                $('#pratinjau').removeClass('d-none');
+            }else if(urlLama){
+                $('#gambar').attr('src', urlLama);
+                $('#keterangan').text('Gambar saat ini');
+                $('#pratinjau').removeClass('d-none');
+            }else{
+                $('#pratinjau').addClass('d-none');
+            }
+        });
+
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function(){
+                    bersihkanError();
+                },
+                success: function (response) {
+                    // Simpan pesan sukses agar tampil di halaman daftar setelah pindah halaman.
+                    sessionStorage.setItem('flash', 'Reservasi atas nama ' + response.data.pelanggan + ' diperbarui.');
+                    window.location.href = 'select.html';
+                },
+                // Saat ditolak, tetap di halaman ini dan pertahankan semua isian.
+                error: function (xhr) {
+                    tampilError(xhr, 'Data gagal disimpan');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
