@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Program | Program Radio Komunitas</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm"><div class="card-body p-4">
+                <h1 class="h3 mb-4">Edit Program</h1>
+                <div id="pesan" class="alert d-none" role="alert"></div>
+<form id="myForm" enctype="multipart/form-data" novalidate>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label" for="siar_program">Nama program</label>
+        <input type="text" class="form-control" id="siar_program" name="siar_program">
+        <div class="error program small text-danger"></div>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="siar_kanal">Kode kanal</label>
+        <input type="text" class="form-control" id="siar_kanal" name="siar_kanal">
+        <div class="error kanal small text-danger"></div>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="siar_hari">Hari siaran</label>
+        <select class="form-select" id="siar_hari" name="siar_hari"><option value="">Pilih hari</option><option value="Senin">Senin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option><option value="Kamis">Kamis</option><option value="Jumat">Jumat</option></select>
+        <div class="error hari small text-danger"></div>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="siar_pemandu">Nama pemandu</label>
+        <input type="text" class="form-control" id="siar_pemandu" name="siar_pemandu">
+        <div class="error pemandu small text-danger"></div>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="siar_durasi">Durasi siaran (menit)</label>
+        <input type="text" class="form-control" id="siar_durasi" name="siar_durasi">
+        <div class="error durasi small text-danger"></div>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="siar_sampul">Sampul acara (opsional)</label>
+        <input type="file" class="visually-hidden" id="siar_sampul" name="siar_sampul">
+        <div class="input-group">
+            <label class="input-group-text" for="siar_sampul">Pilih file</label>
+            <label class="form-control" for="siar_sampul" id="nama_file">radio.png</label>
+        </div>
+        <div class="error sampul small text-danger"></div>
+    </div>
+</div>
+<img id="gambar" alt="Sampul saat ini" class="d-none rounded mt-3" width="140">
+<div class="mt-4"><button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan</button>
+<a href="select.html" class="btn btn-outline-secondary">Kembali</a></div>
+</form>
+            </div></div>
+        </div>
+    </div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function pesan(teks, jenis) {
+    $('#pesan').attr('class', 'alert alert-' + jenis).text(teks);
+}
+
+let id = new URLSearchParams(window.location.search).get('id') || '';
+// Isi form dari API detail.
+$.ajax({
+    url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+    type: 'GET',
+    success: function (res) {
+        let row = res.data;
+        $('#siar_program').val(row.program);
+        $('#siar_kanal').val(row.kanal);
+        // .val() memilih option yang value-nya sama dengan nilai hari.
+        $('#siar_hari').val(row.hari);
+        $('#siar_pemandu').val(row.pemandu);
+        $('#siar_durasi').val(row.durasi);
+        if (row.sampul_url) {
+            $('#gambar').attr('src', row.sampul_url).removeClass('d-none');
+        }
+        $('#simpan').prop('disabled', false);
+    },
+    error: function (xhr) {
+        pesan((xhr.responseJSON || {}).msg || 'Server error', 'danger');
+    }
+});
+// Tampilkan nama file yang dipilih, misalnya radio.png.
+$('#siar_sampul').on('change', function () {
+    $('#nama_file').text(this.files[0] ? this.files[0].name : 'radio.png');
+});
+$('#myForm').on('submit', function (e) {
+    e.preventDefault();
+    $('.error').text('');
+    $('#pesan').addClass('d-none');
+    $('#simpan').prop('disabled', true);
+    $.ajax({
+        url: base_url + 'update.php?id=' + encodeURIComponent(id),
+        type: 'POST',
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        success: function () {
+            window.location.href = 'select.html';
+        },
+        error: function (xhr) {
+            let res = xhr.responseJSON || {};
+            pesan(res.msg || 'Server error', 'danger');
+            // Tampilkan pesan PHP di bawah input. Isian lain tetap.
+            $.each(res.errors || {}, function (kolom, teks) {
+                $('.error.' + kolom).text(teks);
+            });
+            $('#simpan').prop('disabled', false);
+        }
+    });
+});
+</script>
+</body>
+</html>
