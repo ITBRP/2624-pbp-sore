@@ -1,0 +1,191 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP: http://localhost/2624-pbp-sore/UTS/UTS_2455201070/fe/select.html. Halaman ini menampilkan daftar setoran bank sampah. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Setoran | Bank Sampah</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .bs-brand { background: #1f5c3a; }
+        .bs-brand a { color: #fff; text-decoration: none; }
+        .bs-brand .nav-link { color: #d6ead9; }
+        .bs-brand .nav-link:hover, .bs-brand .nav-link.active { color: #fff; }
+        .eyebrow { color: #1f5c3a; }
+        .btn-eco { --bs-btn-bg: #1f5c3a; --bs-btn-border-color: #1f5c3a; --bs-btn-color: #fff;
+                   --bs-btn-hover-bg: #174a2e; --bs-btn-hover-border-color: #174a2e; --bs-btn-hover-color: #fff;
+                   --bs-btn-active-bg: #174a2e; --bs-btn-active-border-color: #174a2e; --bs-btn-active-color: #fff; }
+        .ringkasan .angka { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+        .badge-bahan-Kertas  { background: #8a6d3b; }
+        .badge-bahan-Plastik { background: #1b7f9e; }
+        .badge-bahan-Logam   { background: #5b6770; }
+        .badge-bahan-Kaca    { background: #2a8f7b; }
+        .foto { width: 64px; height: 64px; object-fit: cover; }
+    </style>
+</head>
+<body class="bg-body-tertiary">
+    <nav class="bs-brand">
+        <div class="container d-flex align-items-center justify-content-between py-2">
+            <a href="select.html" class="fw-semibold">&#9851; Bank Sampah</a>
+            <div class="d-flex gap-3">
+                <a class="nav-link small active" href="select.html">Daftar Setoran</a>
+                <a class="nav-link small" href="create.html">Tambah Setoran</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="eyebrow fw-semibold small mb-1">UTS PBP Kelas Sore</div>
+                        <h1 class="h3 mb-0">Data Setoran</h1>
+                    </div>
+                    <a href="create.html" class="btn btn-eco">Tambah Setoran</a>
+                </div>
+
+                <!-- Ringkasan dihitung dari data yang dimuat: jumlah setoran, total berat, dan berat per jenis bahan. -->
+                <div class="row g-3 mb-3 ringkasan">
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm h-100"><div class="card-body py-3">
+                            <div class="small text-body-secondary">Jumlah setoran</div>
+                            <div class="angka" id="sumJumlah">0</div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm h-100"><div class="card-body py-3">
+                            <div class="small text-body-secondary">Total berat</div>
+                            <div class="angka"><span id="sumBerat">0</span> <span class="fs-6 fw-normal text-body-secondary">kg</span></div>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="card shadow-sm h-100"><div class="card-body py-3">
+                            <div class="small text-body-secondary mb-2">Berat per jenis bahan (kg)</div>
+                            <div id="sumBahan" class="d-flex flex-wrap gap-2"></div>
+                        </div></div>
+                    </div>
+                </div>
+
+                <!-- d-none menyembunyikan pesan sampai jQuery menampilkan hasil penghapusan. -->
+                <div id="pesan" class="alert d-none" role="alert"></div>
+
+                <!-- Di layar kecil, tabel yang terlalu lebar bisa digeser ke samping. -->
+                <div class="table-responsive rounded border shadow-sm bg-white">
+                    <table class="table table-hover align-middle mb-0" id="myTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No.</th>
+                                <th>Penyetor</th>
+                                <th>No. anggota</th>
+                                <th class="text-end">Berat (gram)</th>
+                                <th>Bahan</th>
+                                <th>Kondisi</th>
+                                <th>Foto timbangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        showTable();
+
+        // Format angka gaya Indonesia, misalnya 1250 menjadi 1.250.
+        function fmt(n, desimal) {
+            return Number(n).toLocaleString('id-ID', { maximumFractionDigits: desimal || 0 });
+        }
+
+        function showTable() {
+            $.ajax({
+                url: base_url + 'select.php',
+                type: 'GET',
+                success: function (res) {
+                    let tbody = $('#myTable tbody');
+                    tbody.empty();
+
+                    // Ringkasan: hitung dari angka asli sebelum teks diubah menjadi aman untuk HTML.
+                    let total = 0, perBahan = { Kertas: 0, Plastik: 0, Logam: 0, Kaca: 0 };
+                    $.each(res.data, function (i, row) {
+                        total += Number(row.berat);
+                        perBahan[row.bahan] = (perBahan[row.bahan] || 0) + Number(row.berat);
+                    });
+                    $('#sumJumlah').text(res.data.length);
+                    $('#sumBerat').text(fmt(total / 1000, 2));
+                    $('#sumBahan').empty();
+                    $.each(perBahan, function (nama, gram) {
+                        $('#sumBahan').append(
+                            `<span class="badge badge-bahan-${nama} fw-normal py-2 px-3">${nama}: ${fmt(gram / 1000, 2)}</span>`
+                        );
+                    });
+
+                    // Jika daftar kosong, colspan membuat satu pesan memenuhi lebar tabel.
+                    if (res.data.length == 0) {
+                        tbody.append('<tr><td colspan="8" class="text-center py-4">Belum ada data setoran.</td></tr>');
+                    }
+
+                    $.each(res.data, function (index, row) {
+                        let berat = row.berat;
+                        // Ubah karakter seperti < menjadi teks agar isian pengguna tidak dianggap tag HTML.
+                        $.each(row, function (key, val) {
+                            if (typeof val == 'string') {
+                                row[key] = $('<div>').text(val).html();
+                            }
+                        });
+
+                        let foto = '-';
+                        if (row.bukti_url) {
+                            foto = `<img src="${row.bukti_url}" class="foto rounded border" alt="Foto timbangan">`;
+                        }
+                        let kondisi = row.kondisi == 'Kering' ? 'text-bg-success' : 'text-bg-info';
+
+                        tbody.append(`
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${row.penyetor}</td>
+                                <td>${row.anggota}</td>
+                                <td class="text-end">${fmt(berat)}</td>
+                                <td><span class="badge badge-bahan-${row.bahan} fw-normal">${row.bahan}</span></td>
+                                <td><span class="badge ${kondisi} fw-normal">${row.kondisi}</span></td>
+                                <td>${foto}</td>
+                                <td class="text-nowrap">
+                                    <a href="edit.html?id=${row.id}" class="btn btn-sm btn-success">Edit</a>
+                                    <button type="button" class="btn btn-sm btn-danger btn-hapus" id="${row.id}">Hapus</button>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        }
+
+        // Tombol Hapus baru muncul setelah data dimuat, jadi kliknya ditangkap lewat document.
+        $(document).on('click', '.btn-hapus', function () {
+            let idData = $(this).attr('id');
+
+            if (confirm('Anda yakin menghapus data?')) {
+                $.ajax({
+                    url: base_url + 'delete.php?id=' + idData,
+                    type: 'DELETE',
+                    success: function (res) {
+                        $('#pesan').attr('class', 'alert alert-success').text(res.msg);
+                        showTable();
+                    },
+                    error: function (xhr) {
+                        alert(xhr.responseJSON?.msg || 'Data gagal dihapus');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
