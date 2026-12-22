@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Lokakarya Batik | UTS Kelas Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-5">
+        <!-- justify-content-center menempatkan kolom di tengah. Lebarnya mengikuti ukuran layar. -->
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="text-primary fw-semibold small mb-1">UTS Kelas Sore | 2455201001</div>
+                        <h1 class="h3 mb-0">Data Lokakarya Batik</h1>
+                    </div>
+                    <!-- [PENTING] Tombol untuk membuka halaman tambah data (create.html). -->
+                    <a href="create.html" class="btn btn-primary">Tambah Data</a>
+                </div>
+
+                <!-- [PENTING] d-none menyembunyikan kotak pesan sampai ada hasil dari proses hapus data. -->
+                <div id="pesan" class="alert d-none" role="alert"></div>
+
+                <!-- [PENTING] table-responsive membuat tabel bisa digeser ke samping jika dibuka di layar sempit. -->
+                <div class="table-responsive rounded border shadow-sm">
+                    <table class="table table-hover align-middle mb-0" id="myTable">
+                        <thead class="table-light">
+                            <!-- [PENTING] Total ada 8 kolom sesuai 6 field Lokakarya Batik + No. + Aksi. -->
+                            <tr>
+                                <th>No.</th>
+                                <th>Teknik batik</th>
+                                <th>Nama kelompok</th>
+                                <th>Jumlah peserta</th>
+                                <th>Kode meja</th>
+                                <th>Motif</th>
+                                <th>Sketsa</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <!-- Isi tabel (tbody) awalnya kosong, lalu diisi secara dinamis oleh jQuery AJAX. -->
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend (base_url) dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // [PENTING] Panggil showTable() langsung saat halaman dibuka agar data langsung tampil.
+        // Fungsi yang sama dipanggil lagi setelah data berhasil dihapus untuk menyegarkan tabel tanpa reload halaman.
+        showTable();
+
+        function showTable() {
+            $.ajax({
+                // Meminta seluruh daftar data dari select.php (backend sudah mengurutkan ID terbaru di atas).
+                url: base_url + "select.php",
+                type: "GET",
+                success: function (res) {
+                    let tbody = $('#myTable tbody');
+                    // Kosongkan isi tbody dulu agar data tidak menumpuk ganda saat tabel dimuat ulang.
+                    tbody.empty();
+
+                    // [PENTING] Jika daftar kosong (data: []), tampilkan pesan pemberitahuan.
+                    // colspan="8" wajib sama dengan jumlah kolom di <thead> agar pesan rapi di tengah seluruh lebar tabel.
+                    if (res.data.length == 0) {
+                        tbody.append('<tr><td colspan="8" class="text-center py-4">Belum ada data lokakarya batik.</td></tr>');
+                        return;
+                    }
+
+                    // Loop setiap objek data di res.data untuk dijadikan satu baris <tr>.
+                    $.each(res.data, function (index, row) {
+                        // [PENTING] Mencegah XSS: karakter khusus HTML seperti < atau > diubah jadi teks biasa agar aman ditampilkan.
+                        $.each(row, function (key, val) {
+                            if (typeof val == 'string') {
+                                row[key] = $('<div>').text(val).html();
+                            }
+                        });
+
+                        // Jika sketsa_url ada isinya, tampilkan tag <img>. Jika kosong, tampilkan tanda '-'.
+                        let gambar = '-';
+                        if (row.sketsa_url) {
+                            gambar = `<img src="${row.sketsa_url}" width="64" class="rounded border" alt="Sketsa motif">`;
+                        }
+
+                        // Susun baris tabel sesuai urutan kolom di <thead>.
+                        // Tombol Edit membawa ?id= ke edit.html agar form edit bisa memanggil select_by_id.php.
+                        // Tombol Hapus menyimpan row.id di atribut id untuk dikirim ke delete.php.
+                        tbody.append(`
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${row.teknik}</td>
+                                <td>${row.kelompok}</td>
+                                <td>${row.peserta}</td>
+                                <td>${row.meja}</td>
+                                <td>${row.motif}</td>
+                                <td>${gambar}</td>
+                                <td class="text-nowrap">
+                                    <a href="edit.html?id=${encodeURIComponent(row.id)}" class="btn btn-sm btn-success">Edit</a>
+                                    <button type="button" class="btn btn-sm btn-danger btn-hapus" id="${row.id}">Hapus</button>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                },
+                error: function (xhr) {
+                    // Jika server error (500) atau gagal konek, tampilkan pesan dari API atau pesan cadangan.
+                    alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        }
+
+        // [PENTING] Event delegation: pakai $(document).on(...) karena tombol .btn-hapus dibuat secara dinamis oleh AJAX.
+        // Kalau langsung pakai $('.btn-hapus').on('click', ...), tombol tidak akan merespons klik.
+        $(document).on('click', '.btn-hapus', function () {
+            // Ambil ID baris yang tombol Hapus-nya diklik.
+            let idData = $(this).attr('id');
+
+            // [PENTING] Tampilkan dialog konfirmasi sebelum menghapus.
+            // Jika user klik Cancel, blok if dilewati sehingga data dan daftar tetap utuh.
+            if (confirm("Anda yakin ingin menghapus data lokakarya batik ini?")) {
+                $.ajax({
+                    // [PENTING] Kirim metode DELETE ke delete.php?id=... sesuai spesifikasi API.
+                    url: base_url + "delete.php?id=" + encodeURIComponent(idData),
+                    type: "DELETE",
+                    success: function (res) {
+                        // [PENTING] Tampilkan pesan sukses dari API (misal "Delete data success") dan muat ulang tabel.
+                        $('#pesan').attr('class', 'alert alert-success').text(res.msg);
+                        showTable();
+                    },
+                    error: function (xhr) {
+                        // Jika ID tidak ditemukan (404) atau gagal (400/500), tampilkan pesan error.
+                        alert(xhr.responseJSON?.msg || 'Data gagal dihapus');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

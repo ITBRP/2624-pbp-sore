@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Lokakarya Batik | UTS Kelas Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<!--  Latar halaman putih agar kotak form bg-body-tertiary tampil persis seperti rancangan soal. -->
+<body class="bg-white">
+    <div class="container py-4">
+        <!-- justify-content-center menempatkan kolom di tengah. -->
+        <div class="row justify-content-center">
+            <!-- Lebar diperbesar dari col-md-8 col-lg-6 menjadi col-md-10 col-lg-8 agar baris 2 kolom lega. -->
+            <div class="col-md-10 col-lg-8">
+                <div class="text-primary fw-semibold small mb-1">UTS Kelas Sore | 2455201001</div>
+                <h1 class="h3 fw-bold mb-3">Tambah Lokakarya Batik</h1>
+
+                <!-- Kartu memakai bg-body-tertiary + border rounded-3 agar warnanya abu lembut dan inputnya putih kontras. -->
+                <div class="card bg-body-tertiary border rounded-3">
+                    <div class="card-body p-4">
+                        <!-- Pesan umum muncul di sini. Pesan untuk masing-masing isian muncul di bawah inputnya. -->
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <!-- Atribut name menentukan nama data yang diterima PHP, misalnya batik_teknik. -->
+                        <!-- multipart/form-data memungkinkan pengiriman file. novalidate menonaktifkan validasi bawaan browser. -->
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_teknik">Teknik batik</label>
+                                <!-- Browser menampilkan teks pilihan. Nilai pada atribut value yang dikirim ke PHP. -->
+                                <select class="form-select bg-white" id="batik_teknik" name="batik_teknik">
+                                    <option value="">Pilih Teknik Batik</option>
+                                    <option value="Tulis">Tulis</option>
+                                    <option value="Cap">Cap</option>
+                                    <option value="Kombinasi">Kombinasi</option>
+                                </select>
+                                <div class="error teknik small text-danger mt-1"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_kelompok">Nama kelompok</label>
+                                <input type="text" class="form-control bg-white" id="batik_kelompok" name="batik_kelompok">
+                                <div class="error kelompok small text-danger mt-1"></div>
+                            </div>
+
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="batik_peserta">Jumlah peserta</label>
+                                    <input type="text" class="form-control bg-white" id="batik_peserta" name="batik_peserta">
+                                    <div class="error peserta small text-danger mt-1"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="batik_meja">Kode meja</label>
+                                    <input type="text" class="form-control bg-white" id="batik_meja" name="batik_meja">
+                                    <div class="error meja small text-danger mt-1"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_motif">Motif yang diinginkan</label>
+                                <textarea class="form-control bg-white" id="batik_motif" name="batik_motif" rows="3"></textarea>
+                                <div class="error motif small text-danger mt-1"></div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold" for="batik_sketsa">Sketsa motif (opsional)</label>
+                                <!-- PHP membaca gambar dari $_FILES dan membaca isian teks dari $_POST. -->
+                                <input type="file" class="form-control bg-white" id="batik_sketsa" name="batik_sketsa">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB.</div>
+                                <div class="error sketsa small text-danger mt-1"></div>
+                            </div>
+
+                            <!-- Tombol submit memicu proses pengiriman form yang ditangani jQuery di bawah. -->
+                            <button id="simpan" type="submit" class="btn btn-primary">Simpan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Lihat Data</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Tangani pengiriman form saat pengguna menekan tombol Simpan atau Enter pada isian teks.
+        $('#myForm').on('submit', function (e) {
+            // Cegah halaman dimuat ulang karena form akan dikirim lewat AJAX.
+            e.preventDefault();
+            // Di sini this menunjuk ke form. FormData mengumpulkan isian dan gambar berdasarkan atribut name.
+            let formData = new FormData(this);
+
+            $.ajax({
+                // Kirim data baru ke create.php dengan POST.
+                url: base_url + 'create.php',
+                type: 'POST',
+                data: formData,
+                // processData bernilai false agar jQuery tidak mengubah FormData menjadi teks.
+                processData: false,
+                // Biarkan browser mengatur Content-Type beserta pemisah antarbagian form.
+                contentType: false,
+                // Bersihkan pesan sebelumnya dan matikan tombol sementara agar form tidak terkirim dua kali.
+                beforeSend: function () {
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                // Setelah berhasil, beri tahu pengguna dan kosongkan form untuk data berikutnya.
+                success: function (response) {
+                    alert(response.msg);
+                    $('#myForm').trigger('reset');
+                },
+                error: function (xhr) {
+                    // Jika API mengirim status gagal, baca JSON dari xhr.responseJSON untuk mengetahui penyebabnya.
+                    let response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        // Object.entries memisahkan nama kolom (key) dan pesannya (val). Misalnya key peserta -> .error.peserta.
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        // Untuk kesalahan umum, tampilkan pesan API atau pesan cadangan jika respons tidak berisi JSON.
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                // Bagian ini berjalan setelah permintaan selesai, baik berhasil maupun gagal. Aktifkan kembali tombol.
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
