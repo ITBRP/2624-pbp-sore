@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Program Radio Komunitas | Program Radio Komunitas</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-sm"><div class="card-body p-4">
+                <h1 class="h3 mb-4">Program Radio Komunitas</h1>
+                <div id="pesan" class="alert d-none" role="alert"></div>
+<a href="create.html" class="btn btn-primary mb-3">Tambah Program</a>
+<div id="detail" class="alert alert-secondary d-none"></div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Sampul</th><th>Program</th><th>Kanal</th><th>Hari</th><th>Pemandu</th><th>Durasi</th><th>Aksi</th></tr></thead>
+    <tbody id="daftar"></tbody>
+</table>
+</div>
+            </div></div>
+        </div>
+    </div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+function pesan(teks, jenis) {
+    $('#pesan').attr('class', 'alert alert-' + jenis).text(teks);
+}
+
+function gagal(xhr) {
+    pesan((xhr.responseJSON || {}).msg || 'Server error', 'danger');
+}
+function gambar(row, lebar) {
+    return row.sampul_url ? $('<img class="rounded">').attr({src: row.sampul_url, alt: row.program, width: lebar}) : '-';
+}
+function tombol(teks, warna) {
+    return $('<button type="button" class="btn btn-sm me-1 mb-1"></button>').addClass('btn-' + warna).text(teks);
+}
+function muat() {
+    $.ajax({
+        url: base_url + 'select.php',
+        type: 'GET',
+        success: function (res) {
+            $('#daftar').empty();
+            if (res.data.length === 0) {
+                $('#daftar').html('<tr><td colspan="7" class="text-center">Belum ada data program.</td></tr>');
+                return;
+            }
+            $.each(res.data, function (i, row) {
+                let tr = $('<tr>').append($('<td>').append(gambar(row, 70)));
+                $.each([row.program, row.kanal, row.hari, row.pemandu, row.durasi + ' menit'], function (j, teks) {
+                    tr.append($('<td>').text(teks));
+                });
+                let aksi = $('<td>');
+                aksi.append(tombol('Detail', 'info').on('click', function () { detail(row.id); }));
+                aksi.append($('<a class="btn btn-sm btn-warning me-1 mb-1">Edit</a>').attr('href', 'edit.html?id=' + row.id));
+                aksi.append(tombol('Hapus', 'danger').on('click', function () { hapus(row.id); }));
+                $('#daftar').append(tr.append(aksi));
+            });
+        },
+        error: gagal
+    });
+}
+function detail(id) {
+    $.ajax({
+        url: base_url + 'select_by_id.php?id=' + id,
+        type: 'GET',
+        success: function (res) {
+            let row = res.data;
+            $('#detail').removeClass('d-none').empty().append($('<h2 class="h5">').text('Detail ID ' + row.id));
+            $.each(['program', 'kanal', 'hari', 'pemandu', 'durasi'], function (i, kolom) {
+                $('#detail').append($('<div>').text(kolom + ': ' + row[kolom]));
+            });
+            $('#detail').append(gambar(row, 180));
+        },
+        error: gagal
+    });
+}
+function hapus(id) {
+    if (!confirm('Hapus data program ini?')) {
+        return;
+    }
+    $.ajax({
+        url: base_url + 'delete.php?id=' + id,
+        type: 'DELETE',
+        success: function (res) {
+            pesan(res.msg, 'success');
+            $('#detail').addClass('d-none');
+            muat();
+        },
+        error: gagal
+    });
+}
+muat();
+</script>
+</body>
+</html>
