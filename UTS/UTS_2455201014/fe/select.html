@@ -1,0 +1,174 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/belajargit-sore/UTS/UTS_2455201014/fe/select.html (sesuaikan nama folder proyek). Halaman ini menampilkan daftar usulan mural. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Usulan Mural | PBP Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-5">
+        <!-- justify-content-center menempatkan kolom di tengah. Lebarnya mengikuti ukuran layar. -->
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Sore</div>
+                        <h1 class="h3 mb-0">Data Usulan Mural</h1>
+                    </div>
+                    <a href="create.html" class="btn btn-primary">Tambah Usulan</a>
+                </div>
+                <!-- d-none menyembunyikan pesan sampai jQuery menampilkan hasil penghapusan. -->
+                <div id="pesan" class="alert d-none" role="alert"></div>
+                <!-- Detail satu data. Bagian ini tersembunyi sampai tombol Detail diklik. -->
+                <div id="detail" class="card shadow-sm mb-3 d-none">
+                    <div class="card-body">
+                        <h2 class="h5">Detail Usulan</h2>
+                        <p class="mb-1">Kode dinding: <span id="detail_dinding"></span></p>
+                        <p class="mb-1">Nama seniman: <span id="detail_seniman"></span></p>
+                        <p class="mb-1">Gaya visual: <span id="detail_gaya"></span></p>
+                        <p class="mb-1">Luas bidang (m²): <span id="detail_luas"></span></p>
+                        <p class="mb-2 text-break">Konsep karya: <span id="detail_konsep"></span></p>
+                        <img id="detail_gambar" alt="Gambar rancangan" class="d-none img-fluid rounded mb-2">
+                    </div>
+                </div>
+                <!-- Di layar kecil, tabel yang terlalu lebar bisa digeser ke samping. -->
+                <div class="table-responsive rounded border shadow-sm">
+                    <table class="table table-hover align-middle mb-0" id="myTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode dinding</th>
+                                <th>Nama seniman</th>
+                                <th>Gaya visual</th>
+                                <th>Luas (m²)</th>
+                                <th>Konsep karya</th>
+                                <th>Gambar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <!-- Setelah API mengirim data, jQuery menambahkan satu baris untuk setiap usulan. -->
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Muat daftar saat halaman dibuka. Fungsi yang sama dipanggil lagi setelah penghapusan berhasil.
+        showTable();
+        function showTable(){
+            $.ajax({
+                // GET meminta daftar dari backend tanpa memuat ulang halaman.
+                url: base_url+"select.php",
+                type: "GET",
+                success: function(res){
+                    // Pilih bagian isi tabel agar judul kolom di thead tetap ada.
+                    let tbody = $('#myTable tbody');
+                    // Kosongkan tabel agar baris tidak tampil dua kali saat data dimuat ulang.
+                    tbody.empty();
+
+                    // Jika daftar kosong, gunakan colspan agar satu pesan memenuhi lebar tabel.
+                    if(res.data.length == 0){
+                        tbody.append('<tr><td colspan="8" class="text-center py-4">Belum ada usulan mural.</td></tr>');
+                    }
+
+                    // Perulangan ini membaca satu usulan setiap kali. index dimulai dari 0 dan row berisi data seperti row.dinding.
+                    $.each(res.data, function(index, row){
+                        // Ubah karakter seperti < menjadi teks agar isian pengguna tidak dianggap sebagai tag HTML.
+                        $.each(row, function(key, val){
+                            if(typeof val == 'string'){
+                                row[key] = $('<div>').text(val).html();
+                            }
+                        });
+
+                        // Gunakan tanda hubung jika rancangan_url kosong. Jika ada URL, pakai sebagai src pada gambar.
+                        let gambar = '-';
+                        if(row.rancangan_url){
+                            gambar = `<img src="${row.rancangan_url}" width="64" class="rounded" alt="Gambar">`;
+                        }
+
+                        // Nomor urut memakai index + 1. Tombol Detail, Edit, dan Hapus memakai row.id dari database.
+                        tbody.append(`
+                            <tr>
+                                <td>${index+1}</td>
+                                <td>${row.dinding}</td>
+                                <td class="text-break">${row.seniman}</td>
+                                <td>${row.gaya}</td>
+                                <td>${row.luas}</td>
+                                <td class="text-break" style="min-width:220px">${row.konsep}</td>
+                                <td>${gambar}</td>
+                                <td class="text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-info btn-detail" id="${row.id}">Detail</button>
+                                    <a href="edit.html?id=${row.id}" class="btn btn-sm btn-success">Edit</a>
+                                    <button type="button" class="btn btn-sm btn-danger btn-hapus" id="${row.id}">Hapus</button>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                },
+                error: function(xhr){
+                    // Gunakan pesan dari API jika tersedia. Jika tidak ada, tampilkan pesan cadangan.
+                    alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        }
+
+        // Ambil satu data lewat select_by_id.php, lalu tampilkan di bagian detail.
+        $(document).on('click', '.btn-detail', function(){
+            let idData = $(this).attr('id');
+
+            $.ajax({
+                url: base_url+"select_by_id.php?id="+idData,
+                type: "GET",
+                success: function(res){
+                    let row = res.data;
+                    // .text() menampilkan isian sebagai teks biasa.
+                    $('#detail_dinding').text(row.dinding);
+                    $('#detail_seniman').text(row.seniman);
+                    $('#detail_gaya').text(row.gaya);
+                    $('#detail_luas').text(row.luas);
+                    $('#detail_konsep').text(row.konsep);
+                    // Gambar disembunyikan jika data ini tidak punya gambar.
+                    $('#detail_gambar').attr('src', row.rancangan_url).toggleClass('d-none', !row.rancangan_url);
+                    $('#detail').removeClass('d-none');
+                },
+                error: function(xhr){
+                    alert(xhr.responseJSON?.msg || 'Data gagal dimuat');
+                }
+            });
+        });
+
+        // Tombol Hapus baru muncul setelah data dimuat. Tangkap kliknya melalui document.
+        $(document).on('click', '.btn-hapus', function(){
+            // Gunakan ID dari tombol yang diklik agar hanya data pada baris itu yang dihapus.
+            let idData = $(this).attr('id');
+
+            // Kirim DELETE hanya setelah pengguna menyetujui penghapusan.
+            if(confirm("Anda yakin menghapus data?")){
+                $.ajax({
+                    // Tambahkan ID pada URL agar delete.php mengetahui baris yang dituju.
+                    url: base_url+"delete.php?id="+idData,
+                    type: "DELETE",
+                    success: function(res){
+                        // Tampilkan pesan sukses, lalu minta daftar terbaru agar baris yang dihapus hilang dari tabel.
+                        $('#pesan').attr('class', 'alert alert-success').text(res.msg);
+                        $('#detail').addClass('d-none');
+                        showTable();
+                    },
+                    error: function(xhr){
+                        // Jika penghapusan gagal, beri tahu pengguna dan pertahankan isi tabel.
+                        alert(xhr.responseJSON?.msg || 'Data gagal dihapus');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
