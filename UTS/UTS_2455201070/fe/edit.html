@@ -1,0 +1,171 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP: buka select.html lalu klik Edit pada baris yang ingin diubah agar ID masuk ke alamat halaman. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Setoran | Bank Sampah</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .bs-brand { background: #1f5c3a; }
+        .bs-brand a { color: #fff; text-decoration: none; }
+        .bs-brand .nav-link { color: #d6ead9; }
+        .bs-brand .nav-link:hover, .bs-brand .nav-link.active { color: #fff; }
+        .eyebrow { color: #1f5c3a; }
+        .btn-eco { --bs-btn-bg: #1f5c3a; --bs-btn-border-color: #1f5c3a; --bs-btn-color: #fff;
+                   --bs-btn-hover-bg: #174a2e; --bs-btn-hover-border-color: #174a2e; --bs-btn-hover-color: #fff;
+                   --bs-btn-active-bg: #174a2e; --bs-btn-active-border-color: #174a2e; --bs-btn-active-color: #fff;
+                   --bs-btn-disabled-bg: #1f5c3a; --bs-btn-disabled-border-color: #1f5c3a; }
+        .form-control:focus, .form-select:focus { border-color: #2f8f5b; box-shadow: 0 0 0 .25rem rgba(47, 143, 91, .2); }
+    </style>
+</head>
+<body class="bg-body-tertiary">
+    <nav class="bs-brand">
+        <div class="container d-flex align-items-center justify-content-between py-2">
+            <a href="select.html" class="fw-semibold">&#9851; Bank Sampah</a>
+            <div class="d-flex gap-3">
+                <a class="nav-link small" href="select.html">Daftar Setoran</a>
+                <a class="nav-link small" href="create.html">Tambah Setoran</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="eyebrow fw-semibold small mb-1">UTS PBP Kelas Sore</div>
+                        <h1 class="h3 mb-1">Edit Setoran</h1>
+                        <p class="text-body-secondary small mb-4" id="sub">Memuat data setoran...</p>
+
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="setor_penyetor">Nama penyetor</label>
+                                <input type="text" class="form-control" id="setor_penyetor" name="setor_penyetor">
+                                <div class="error penyetor small text-danger"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label" for="setor_anggota">Nomor anggota</label>
+                                    <input type="text" class="form-control" id="setor_anggota" name="setor_anggota">
+                                    <div class="error anggota small text-danger"></div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label" for="setor_berat">Berat (gram)</label>
+                                    <input type="text" class="form-control" id="setor_berat" name="setor_berat">
+                                    <div class="form-text">Kelipatan 50, antara 100 dan 50000.</div>
+                                    <div class="error berat small text-danger"></div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label" for="setor_bahan">Jenis bahan</label>
+                                    <select class="form-select" id="setor_bahan" name="setor_bahan">
+                                        <option value="Kertas">Kertas</option>
+                                        <option value="Plastik">Plastik</option>
+                                        <option value="Logam">Logam</option>
+                                        <option value="Kaca">Kaca</option>
+                                    </select>
+                                    <div class="error bahan small text-danger"></div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label" for="setor_kondisi">Kondisi bahan</label>
+                                    <select class="form-select" id="setor_kondisi" name="setor_kondisi">
+                                        <option value="Kering">Kering</option>
+                                        <option value="Basah">Basah</option>
+                                    </select>
+                                    <div class="error kondisi small text-danger"></div>
+                                </div>
+                            </div>
+                            <!-- Foto lama ditampilkan agar pengguna bisa melihatnya sebelum memilih pengganti. -->
+                            <div id="fotoLama" class="mb-2 d-none">
+                                <div class="form-label mb-1">Foto timbangan saat ini</div>
+                                <img id="gambar" alt="Foto timbangan saat ini" class="rounded border" style="max-height:120px;">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="setor_bukti">Ganti foto timbangan (opsional)</label>
+                                <input type="file" class="form-control" id="setor_bukti" name="setor_bukti">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika foto tetap sama.</div>
+                                <div class="error bukti small text-danger"></div>
+                            </div>
+                            <!-- Tombol dinonaktifkan sampai data yang akan diubah selesai dimuat. -->
+                            <button id="simpan" type="submit" class="btn btn-eco" disabled>Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Pada alamat edit.html?id=5, nilai 5 menentukan data yang diambil dan diubah.
+        let id = new URLSearchParams(window.location.search).get('id');
+
+        $.ajax({
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function (res) {
+                let row = res.data;
+                $('#setor_penyetor').val(row.penyetor);
+                $('#setor_anggota').val(row.anggota);
+                $('#setor_berat').val(row.berat);
+                $('#setor_bahan').val(row.bahan);
+                $('#setor_kondisi').val(row.kondisi);
+                $('#sub').text('Setoran ID ' + row.id + ' atas nama ' + row.penyetor + '.');
+                if (row.bukti_url) {
+                    $('#gambar').attr('src', row.bukti_url);
+                    $('#fotoLama').removeClass('d-none');
+                }
+                $('#simpan').prop('disabled', false);
+            },
+            error: function (xhr) {
+                // Jika ID tidak valid atau tidak ditemukan, tampilkan pesan dan biarkan tombol simpan nonaktif.
+                $('#sub').text('');
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $('.error').text('');
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                // Setelah berhasil, kembali ke daftar agar hasil perubahan terlihat.
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
