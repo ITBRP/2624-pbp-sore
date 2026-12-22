@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubah Laporan Fasilitas</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="mb-3">Ubah Laporan Fasilitas Kampus</h4>
+
+        <form id="formLaporan" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="lapor_ruang">Kode ruangan</label>
+            <input type="text" class="form-control" id="lapor_ruang" name="lapor_ruang" placeholder="AB.204">
+            <div class="text-danger small" id="err-ruang"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="lapor_objek">Fasilitas</label>
+            <select class="form-select" id="lapor_objek" name="lapor_objek">
+              <option value="Lampu">Lampu</option>
+              <option value="Kursi">Kursi</option>
+              <option value="Pintu">Pintu</option>
+              <option value="Proyektor">Proyektor</option>
+            </select>
+            <div class="text-danger small" id="err-objek"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="lapor_prioritas">Skala prioritas</label>
+            <input type="text" class="form-control" id="lapor_prioritas" name="lapor_prioritas" placeholder="3">
+            <div class="text-danger small" id="err-prioritas"></div>
+          </div>
+          <div class="row">
+            <div class="col-12 col-md-6 mb-3">
+              <label class="form-label" for="lapor_pelapor">Nama pelapor</label>
+              <input type="text" class="form-control" id="lapor_pelapor" name="lapor_pelapor" placeholder="Dian Putri">
+              <div class="text-danger small" id="err-pelapor"></div>
+            </div>
+            <div class="col-12 col-md-6 mb-3">
+              <label class="form-label" for="lapor_masalah">Uraian masalah</label>
+              <textarea class="form-control" id="lapor_masalah" name="lapor_masalah" rows="2"></textarea>
+              <div class="text-danger small" id="err-masalah"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="lapor_lampiran">Foto kondisi (opsional)</label>
+            <div id="fotoLama" class="mb-2"></div>
+            <input type="file" class="form-control" id="lapor_lampiran" name="lapor_lampiran" accept="image/*">
+            <div class="text-danger small" id="err-lampiran"></div>
+          </div>
+          <div id="pesan" class="mb-3"></div>
+          <button type="submit" class="btn btn-primary" id="btnSimpan">Simpan Perubahan</button>
+          <a href="select.html" class="btn btn-outline-secondary">Kembali</a>
+        </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+  var id = new URLSearchParams(window.location.search).get("id");
+
+  function tampilError(errors) {
+    $(".text-danger.small").text("");
+    $.each(errors || {}, function (k, v) { $("#err-" + k).text(v); });
+  }
+  function pesan(teks, kelas) {
+    $("#pesan").html("<div class=\"alert alert-" + kelas + " mb-0\"></div>").find("div").text(teks);
+  }
+  function isiForm(d) {
+    $("#lapor_ruang").val(d.ruang);
+    $("#lapor_objek").val(d.objek);
+    $("#lapor_prioritas").val(d.prioritas);
+    $("#lapor_pelapor").val(d.pelapor);
+    $("#lapor_masalah").val(d.masalah);
+    $("#lapor_lampiran").val("");
+    var $p = $("#fotoLama").empty();
+    if (d.lampiran_url) {
+      $("<img>").attr("src", d.lampiran_url).addClass("img-thumbnail").css("max-height", "140px").appendTo($p);
+      $("<div class=\"form-text\">Biarkan kosong untuk mempertahankan gambar ini.</div>").appendTo($p);
+    } else {
+      $p.text("Belum ada gambar.");
+    }
+  }
+
+  $.ajax({ url: base_url + "select_by_id.php", data: { id: id }, dataType: "json" })
+    .done(function (r) { isiForm(r.data); })
+    .fail(function (xhr) {
+      var r = xhr.responseJSON || {};
+      pesan(r.msg || "Gagal memuat data", "danger");
+      $("#btnSimpan").prop("disabled", true);
+    });
+
+  $("#formLaporan").on("submit", function (e) {
+    e.preventDefault();
+    var fd = new FormData(this);
+    $("#btnSimpan").prop("disabled", true);
+    $.ajax({
+      url: base_url + "update.php?id=" + encodeURIComponent(id),
+      method: "POST",
+      data: fd,
+      processData: false,
+      contentType: false,
+      dataType: "json"
+    }).done(function (r) {
+      tampilError({});
+      isiForm(r.data);
+      pesan("Perubahan berhasil disimpan. Mengalihkan ke daftar...", "success");
+      setTimeout(function () { window.location.href = "select.html"; }, 1200);
+    }).fail(function (xhr) {
+      var r = xhr.responseJSON || {};
+      if (r.errors) { tampilError(r.errors); pesan("Perubahan ditolak. Periksa isian yang salah.", "warning"); }
+      else { pesan(r.msg || "Tidak dapat terhubung ke server", "danger"); }
+    }).always(function () { $("#btnSimpan").prop("disabled", false); });
+  });
+</script>
+</body>
+</html>
