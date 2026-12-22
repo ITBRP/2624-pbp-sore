@@ -1,0 +1,146 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/2624-pbp-sore/UTS/UTS_2455201001/fe/select.html (sesuaikan nama folder proyek). Klik Edit pada baris yang ingin diubah agar ID masuk ke alamat halaman. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Lokakarya Batik | UTS Kelas Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-white">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="text-primary fw-semibold small mb-1">UTS Kelas Sore | 2455201001</div>
+                <h1 class="h3 fw-bold mb-3">Edit Lokakarya Batik</h1>
+
+                <div class="card bg-body-tertiary border rounded-3">
+                    <div class="card-body p-4">
+                        <!-- Pesan umum muncul di sini (misal ID tidak valid / Data not found). -->
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_teknik">Teknik batik</label>
+                                <select class="form-select bg-white" id="batik_teknik" name="batik_teknik">
+                                    <option value="">Pilih teknik batik</option>
+                                    <option value="Tulis">Tulis</option>
+                                    <option value="Cap">Cap</option>
+                                    <option value="Kombinasi">Kombinasi</option>
+                                </select>
+                                <div class="error teknik small text-danger mt-1"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_kelompok">Nama kelompok</label>
+                                <input type="text" class="form-control bg-white" id="batik_kelompok" name="batik_kelompok" placeholder="Kelas Senja">
+                                <div class="error kelompok small text-danger mt-1"></div>
+                            </div>
+
+                            <!-- Jumlah peserta & Kode meja sejajar 2 kolom di layar lebar, vertikal di layar sempit. -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="batik_peserta">Jumlah peserta</label>
+                                    <input type="text" class="form-control bg-white" id="batik_peserta" name="batik_peserta" placeholder="8">
+                                    <div class="error peserta small text-danger mt-1"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="batik_meja">Kode meja</label>
+                                    <input type="text" class="form-control bg-white" id="batik_meja" name="batik_meja" placeholder="BTK12">
+                                    <div class="error meja small text-danger mt-1"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="batik_motif">Motif yang diinginkan</label>
+                                <textarea class="form-control bg-white" id="batik_motif" name="batik_motif" rows="3" placeholder="Bunga dan daun pesisir"></textarea>
+                                <div class="error motif small text-danger mt-1"></div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold d-block" for="batik_sketsa">Sketsa motif (opsional)</label>
+                                <!-- Pratinjau gambar lama ditampilkan di atas input file jika data sebelumnya punya gambar. -->
+                                <img id="gambar" alt="Sketsa motif saat ini" class="d-none rounded mb-2 border bg-white" width="120">
+                                <input type="file" class="form-control bg-white" id="batik_sketsa" name="batik_sketsa">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 2 MB. Kosongkan jika gambar tetap sama.</div>
+                                <div class="error sketsa small text-danger mt-1"></div>
+                            </div>
+
+                            <!-- Tombol dinonaktifkan sampai data yang akan diubah selesai dimuat dari select_by_id.php. -->
+                            <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // Ambil nilai id dari parameter URL (?id=...).
+        let id = new URLSearchParams(window.location.search).get('id') || '';
+
+        // Muat data lama dari API detail (select_by_id.php).
+        $.ajax({
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function (res) {
+                let row = res.data;
+                $('#batik_teknik').val(row.teknik);
+                $('#batik_kelompok').val(row.kelompok);
+                $('#batik_peserta').val(row.peserta);
+                $('#batik_meja').val(row.meja);
+                $('#batik_motif').val(row.motif);
+
+                if (row.sketsa_url) {
+                    $('#gambar').attr('src', row.sketsa_url).removeClass('d-none');
+                }
+                $('#simpan').prop('disabled', false);
+            },
+            error: function (xhr) {
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        // Kirim perubahan data ke update.php lewat POST FormData.
+        $('#myForm').on('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: base_url + 'update.php?id=' + encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    let response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    } else {
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                complete: function () {
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
