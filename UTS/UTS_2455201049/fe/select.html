@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Laporan Fasilitas</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Laporan Fasilitas Kampus</h4>
+    <a href="create.html" class="btn btn-primary">Tambah Laporan</a>
+  </div>
+  <div id="pesan"></div>
+  <div class="table-responsive">
+    <table class="table table-bordered bg-white align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th><th>Foto</th><th>Ruang</th><th>Fasilitas</th><th>Prioritas</th>
+          <th>Pelapor</th><th>Masalah</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="daftar"></tbody>
+    </table>
+  </div>
+</div>
+<script src="assets/jquery.min.js"></script>
+<script src="assets/env.js"></script>
+<script>
+  function pesan(teks, kelas) {
+    $("#pesan").html("<div class=\"alert alert-" + kelas + "\"></div>").find("div").text(teks);
+  }
+
+  function muat() {
+    $.ajax({ url: base_url + "select.php", dataType: "json" }).done(function (r) {
+      var $b = $("#daftar").empty();
+      if (!r.data || r.data.length === 0) {
+        $b.append("<tr><td colspan=\"8\" class=\"text-center text-muted\">Belum ada laporan fasilitas.</td></tr>");
+        return;
+      }
+      $.each(r.data, function (i, d) {
+        var $tr = $("<tr>");
+        $("<td>").text(d.id).appendTo($tr);
+        var $img = $("<td>").appendTo($tr);
+        if (d.lampiran_url) {
+          $("<img>").attr("src", d.lampiran_url).addClass("img-thumbnail").css("max-height", "70px").appendTo($img);
+        } else {
+          $img.text("-");
+        }
+        $("<td>").text(d.ruang).appendTo($tr);
+        $("<td>").text(d.objek).appendTo($tr);
+        $("<td>").text(d.prioritas).appendTo($tr);
+        $("<td>").text(d.pelapor).appendTo($tr);
+        $("<td>").text(d.masalah).appendTo($tr);
+        var $aksi = $("<td>").appendTo($tr);
+        $("<a>").attr("href", "edit.html?id=" + d.id).addClass("btn btn-sm btn-warning me-1").text("Ubah").appendTo($aksi);
+        $("<button>").attr("type", "button").addClass("btn btn-sm btn-danger btn-hapus")
+          .data("id", d.id).text("Hapus").appendTo($aksi);
+        $b.append($tr);
+      });
+    }).fail(function () { pesan("Gagal memuat data dari server", "danger"); });
+  }
+
+  $("#daftar").on("click", ".btn-hapus", function () {
+    var id = $(this).data("id");
+    if (!confirm("Yakin ingin menghapus laporan ID " + id + "?")) { return; }
+    $.ajax({ url: base_url + "delete.php?id=" + id, method: "DELETE", dataType: "json" })
+      .done(function () { pesan("Data berhasil dihapus.", "success"); muat(); })
+      .fail(function (xhr) {
+        var r = xhr.responseJSON || {};
+        pesan(r.msg || "Gagal menghapus data", "danger");
+        muat();
+      });
+  });
+
+  muat();
+</script>
+</body>
+</html>
