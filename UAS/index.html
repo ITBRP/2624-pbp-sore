@@ -25,6 +25,23 @@
         <section class="panel">
             <h2 id="judul-login">Masuk</h2><p id="keterangan"></p>
             <form id="akun" novalidate>
+                <fieldset id="database-lokal" hidden>
+                    <legend class="fs-6 fw-bold">1. Koneksi MySQL lokal</legend>
+                    <label for="database">Database kosong di phpMyAdmin</label>
+                    <input id="database" class="form-control mb-2" name="database" autocomplete="off">
+                    <div class="row g-2 mb-2">
+                        <div class="col-8"><label for="host">Host</label>
+                            <select id="host" class="form-select" name="host"><option>127.0.0.1</option><option>localhost</option></select></div>
+                        <div class="col-4"><label for="port">Port</label>
+                            <input class="form-control" name="port" id="port" inputmode="numeric"></div>
+                    </div>
+                    <label for="pengguna">Pengguna MySQL</label>
+                    <input id="pengguna" class="form-control mb-2" name="pengguna" autocomplete="off">
+                    <label for="sandi_db">Password MySQL</label>
+                    <input type="password" class="form-control" id="sandi_db" name="sandi_db" autocomplete="off" placeholder="Kosong jika XAMPP standar">
+                    <p class="mt-2 small" id="env-info">Pengaturan ini disimpan di be/assets/env.php di komputer ini.</p>
+                    <hr><h3>2. Akun petugas aplikasi</h3>
+                </fieldset>
                 <label for="username">Username</label>
                 <input class="form-control mb-3" id="username" name="username" autocomplete="username">
                 <label for="password">Password</label>
@@ -44,7 +61,7 @@
                 <section id="beranda">
                     <small>Sore &nbsp; / &nbsp; SEMESTER 2026</small>
                     <h1>Ruang kerja petugas</h1>
-                    <p>Temukan fitur dari nomor tugas. Pilih judulnya untuk melihat dua bagian halaman dan acuan tampilan.</p>
+                    <p>Buka <a href="#DEMO">Catatan petugas</a> untuk mencoba CRUD dan cetak PDF. Lihat <a href="baca-petunjuk.html#peta">peta tugas</a> untuk membuka fitur yang belum muncul di menu.</p>
                     <div class="panel mb-4">
                         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
                             <h2>Data awal</h2><span id="koneksi" class="badge text-bg-light">Memeriksa koneksi</span>
@@ -77,18 +94,20 @@
                     <div id="fitur"></div>
                 </section>
                 <section id="modul" hidden>
-                    <a href="#beranda">← Semua fitur</a>
+                    <a href="#beranda">← Beranda</a>
                     <h1 id="judul"></h1>
                     <p id="urutan"></p>
                     <!-- Kedua area menerima file HTML berbeda. Menu dan login tidak perlu di-copy. -->
                     <section class="panel mb-4"><h2 id="judul-baca"></h2><div id="baca"></div></section>
                     <section class="panel mb-4"><h2 id="judul-aksi"></h2><div id="aksi"></div></section>
-                    <details class="panel"><summary>Acuan tampilan minggu 2 dan 4</summary><img id="contoh" class="img-fluid mt-3" alt="Contoh tampilan fitur"></details>
+                    <details class="panel" id="acuan"><summary>Acuan tampilan minggu 2 dan 4</summary><img id="contoh" class="img-fluid mt-3" alt="Contoh tampilan fitur"></details>
                 </section>
             </main>
         </div>
     </div>
     <script src="fe/assets/jquery.min.js"></script>
+    <div id="lembar-cetak"></div>
+    <script src="fe/assets/env.js"></script>
     <script src="fe/assets/modul.js"></script>
     <script src="fe/assets/aplikasi.js"></script>
     <script src="fe/assets/cek-m1.js"></script>

@@ -1,31 +1,39 @@
-<!-- BUKA aplikasi di browser lewat UAS/index.html. Contoh ini hanya memvalidasi input. -->
+<!-- POST dengan FormData. ID kosong untuk tambah, ID terisi untuk ubah. -->
 <form id="form-aksi" novalidate>
-    <label for="nama-latihan">Nama</label>
-    <input class="form-control" type="text" id="nama-latihan" name="nama">
-    <div id="error-nama" class="text-danger"></div>
-    <button class="btn btn-primary mt-3">Cek nama</button>
-    <p id="hasil-aksi" role="status"></p>
+    <input id="id-catatan" type="hidden">
+    <label for="isi-catatan">Catatan latihan</label>
+    <input id="isi-catatan" name="isi" class="form-control" placeholder="Contoh — Periksa laporan hari ini">
+    <div id="error-isi" class="text-danger" role="alert"></div>
+    <button id="simpan" class="btn btn-primary mt-3">Tambah catatan</button>
+    <button type="reset" class="btn btn-outline-secondary mt-3">Batal</button>
+    <p id="hasil-aksi" class="mt-2" role="status"></p>
 </form>
 <script>
-    $('#form-aksi').on('submit', function (e) {
+    $('#form-aksi').on('reset',function () {
+        $('#id-catatan').val('');
+        $('#simpan').text('Tambah catatan');
+        $('#error-isi,#hasil-aksi').text('');
+    });
+    $('#form-aksi').on('submit',function (e) {
         e.preventDefault();
-        let tombol = $(this).find('button');
-        tombol.prop('disabled', true);
-        $('#error-nama, #hasil-aksi').text('');
-        // Nama input sama dengan kunci pada $_POST dan errors.
+        let id = $('#id-catatan').val();
+        let form = $(this);
+        form.find('button').prop('disabled',true);
+        $('#error-isi,#hasil-aksi').text('');
         $.ajax({
-            url: base_url + 'contoh/aksi.php',
-            type: 'POST',
-            data: new FormData(this), processData: false, contentType: false,
-            success: function (res) {
+            url: base_url+'contoh/catatan.php'+(id ? '?id='+id : ''),
+            type:'POST', data:new FormData(this), processData:false, contentType:false,
+            success:function (res) {
+                if (!form[0].isConnected) return;
+                form.trigger('reset');
                 $('#hasil-aksi').text(res.msg);
                 muatBagian('baca');
             },
-            error: function (xhr) {
-                $('#error-nama').text(xhr.responseJSON?.errors?.nama || '');
+            error:function (xhr) {
+                $('#error-isi').text(xhr.responseJSON?.errors?.isi || '');
                 $('#hasil-aksi').text(xhr.responseJSON?.msg || 'Permintaan gagal.');
             },
-            complete: function () { tombol.prop('disabled', false); }
+            complete:function () { form.find('button').prop('disabled',false); }
         });
     });
 </script>

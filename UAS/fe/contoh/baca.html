@@ -1,25 +1,41 @@
-<!-- BUKA aplikasi di browser lewat UAS/index.html. Copy bagian yang diperlukan ke fragmen baca. -->
-<div class="table-responsive">
-    <table class="table"><thead><tr><th>Modul</th><th>Jumlah</th></tr></thead><tbody id="baris"></tbody></table>
+<!-- GET dan DELETE. Gunakan .text() agar teks pengguna tidak menjadi HTML. -->
+<div id="laporan-demo">
+    <h3>Catatan saya</h3>
+    <p id="pesan-baca" role="status">Memuat…</p>
+    <div class="table-responsive">
+        <table class="table"><thead><tr><th>No.</th><th>Catatan</th><th class="tanpa-cetak">Tindakan</th></tr></thead>
+        <tbody id="baris"></tbody></table>
+    </div>
 </div>
-<p id="pesan-baca">Memuat…</p>
+<button id="pdf-demo" class="btn btn-outline-secondary btn-sm" disabled>Cetak / Simpan PDF</button>
 <script>
-    // Ubah alamat API dan sesuaikan nama kolom dengan Issue.
-    $.ajax({
-        url: base_url + 'contoh/baca.php',
-        type: 'GET',
-        dataType: 'json',
-        success: function (res) {
-            $('#pesan-baca').text(res.data.length ? '' : 'Belum ada data.');
-            $.each(res.data, function (i, row) {
-                let tr = $('<tr>');
-                tr.append($('<td>').text(row.nama));
-                tr.append($('<td>').text(row.jumlah));
-                $('#baris').append(tr);
+    // Acuan minggu 2. Ubah URL dan kolom mengikuti Issue.
+    $.getJSON(base_url+'contoh/catatan.php', function (res) {
+        $('#pesan-baca').text(res.data.length ? res.data.length+' catatan' : 'Belum ada catatan. Isi formulir di bawah.');
+        $('#pdf-demo').prop('disabled', !res.data.length);
+        $.each(res.data, function (i,row) {
+            let tr = $('<tr>').appendTo('#baris');
+            tr.append($('<td>').text(i+1), $('<td>').text(row.isi));
+            let aksi = $('<td class="tanpa-cetak">').appendTo(tr);
+            $('<button class="btn btn-sm btn-outline-secondary me-2">Ubah</button>').appendTo(aksi).on('click', function () {
+                $('#id-catatan').val(row.id);
+                $('#isi-catatan').val(row.isi).trigger('focus');
+                $('#simpan').text('Simpan perubahan');
+                $('#hasil-aksi,#error-isi').text('');
             });
-        },
-        error: function (xhr) {
-            $('#pesan-baca').text(xhr.responseJSON?.msg || 'Gagal memuat data.');
-        }
-    });
+            $('<button class="btn btn-sm btn-outline-danger">Hapus</button>').appendTo(aksi).on('click', function () {
+                if (!confirm('Hapus catatan ini?')) return;
+                $(this).prop('disabled',true);
+                $.ajax({url:base_url+'contoh/catatan.php?id='+row.id, type:'DELETE'})
+                .done(function () {
+                    if ($('#id-catatan').val()==row.id) $('#form-aksi').trigger('reset');
+                    muatBagian('baca');
+                }).fail(function (xhr) {
+                    $('#pesan-baca').text(xhr.responseJSON?.msg || 'Gagal menghapus.');
+                    aksi.find('button').prop('disabled',false);
+                });
+            });
+        });
+    }).fail(function (xhr) { $('#pesan-baca').text(xhr.responseJSON?.msg || 'Gagal memuat catatan.'); });
+    $('#pdf-demo').on('click',function () { cetakPDF('#laporan-demo'); });
 </script>

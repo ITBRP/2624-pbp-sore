@@ -1,15 +1,19 @@
 <?php
 require_once __DIR__ . '/../assets/awal.php';
-// Hanya server lokal yang boleh menyiapkan akun pertama.
-$lokal = in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1','::1','::ffff:127.0.0.1']);
-if (!isset($_SESSION['setup'])) {
+$siap = false;
+$perbarui = false;
+if ($lokal && empty($_SESSION['setup'])) {
     $_SESSION['setup'] = bin2hex(random_bytes(20));
 }
-$siap = false;
-if ($ada) {
-    $q = $koneksi->query("SELECT id FROM pengguna LIMIT 1");
+if ($tersimpan && $ada && $koneksi->query('SELECT nama FROM uas_migrasi LIMIT 1')) {
+    $q = $koneksi->query('SELECT id FROM pengguna LIMIT 1');
     $siap = $q && $q->num_rows > 0;
+    $perbarui = $siap && !$koneksi->query('SELECT id FROM catatan_demo LIMIT 1');
 }
-echo json_encode(['status'=>'success','siap'=>$siap,'lokal'=>$lokal,
-    'masuk'=>$siap && isset($_SESSION['pengguna_id']),
-    'username'=>$_SESSION['username'] ?? '', 'setup'=>$_SESSION['setup']]);
+// Browser hanya menerima pengaturan awal. Password MySQL tidak pernah dikirim kembali.
+echo json_encode(['status'=>'success', 'siap'=>$siap, 'lokal'=>$lokal,
+    'masuk'=>$siap && isset($_SESSION['pengguna_id']), 'perbarui'=>$perbarui,
+    'username'=>$_SESSION['username'] ?? '', 'setup'=>$_SESSION['setup'] ?? '',
+    'tersimpan'=>$tersimpan, 'database'=>$lokal ? $db_name : '',
+    'host'=>$lokal ? $db_host : '', 'port'=>$lokal ? $db_port : '',
+    'pengguna'=>$lokal ? $db_user : '']);

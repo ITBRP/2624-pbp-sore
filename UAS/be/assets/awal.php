@@ -8,24 +8,13 @@ session_set_cookie_params(['path' => $folder, 'httponly' => true, 'samesite' => 
 session_start();
 $base_url = 'http://' . $_SERVER['HTTP_HOST'] . $folder . 'be/';
 
-// Gunakan konfigurasi lokal jika ada. Koneksi standar memakai XAMPP.
-if (is_file(__DIR__ . '/env.php')) {
-    require __DIR__ . '/env.php';
+// Konfigurasi awal untuk formulir. Hanya env.php lokal yang dipakai untuk koneksi.
+$lokal = in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1','::1','::ffff:127.0.0.1'], true);
+$ada = false;
+$tersimpan = is_file(__DIR__.'/env.php');
+if ($tersimpan) {
+    require __DIR__.'/env.php';
+    require __DIR__.'/koneksi.php';
 } else {
-    require __DIR__ . '/env-contoh.php';
+    require __DIR__.'/env-contoh.php';
 }
-mysqli_report(MYSQLI_REPORT_OFF);
-// Jangan campur pesan koneksi bawaan PHP dengan respons JSON di bawah.
-$pengaturanError = ini_set('display_errors', '0');
-$koneksi = new mysqli($db_host, $db_user, $db_password, '', $db_port);
-if ($pengaturanError !== false) {
-    ini_set('display_errors', $pengaturanError);
-}
-if ($koneksi->connect_error) {
-    http_response_code(503);
-    echo json_encode(['status'=>'error','msg'=>'Nyalakan MySQL. Periksa pengguna, password dan port di be/assets/env.php.']);
-    exit();
-}
-$koneksi->set_charset('utf8mb4');
-// Jangan buat database saat halaman dibuka. Hanya proses instalasi boleh membuatnya.
-$ada = $koneksi->select_db($db_name);

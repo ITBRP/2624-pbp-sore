@@ -1,5 +1,5 @@
 // Semua alamat dihitung dari index.html di folder UAS.
-var base_url = 'be/';
+// base_url dan menuTetap diatur di env.js.
 var instalasi = false;
 var tokenSetup = '';
 var aktif;
@@ -12,26 +12,41 @@ $(document).ajaxError(function (event, xhr) {
 });
 
 $.getJSON(base_url+'auth/status.php', function (hasil) {
+    tokenSetup = hasil.setup;
     if (hasil.masuk) {
         $('#aplikasi, #keluar').prop('hidden', false);
         $('#nama').text(hasil.username);
-        buatMenu();
-        bukaHalaman();
+        if (hasil.perbarui) {
+            $('#kabar').prop('hidden',false).addClass('alert alert-warning').text('Versi lama terdeteksi. ');
+            $('<button class="btn btn-sm btn-primary">Tambahkan tabel demo</button>').appendTo('#kabar').on('click', function () {
+                $.post(base_url+'auth/instal.php',{setup:tokenSetup,perbarui:'1'})
+                .done(function () { window.location.reload(); })
+                .fail(function (xhr) { $('#kabar').text(xhr.responseJSON?.msg || 'Periksa koneksi.'); });
+            });
+            return;
+        }
+        $.getJSON(base_url+'auth/menu.php', function (res) {
+            buatMenu(res.data);
+            bukaHalaman();
+        }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
         return;
     }
     instalasi = !hasil.siap;
-    tokenSetup = hasil.setup;
     $('#gerbang').prop('hidden', false);
     $('#keterangan').text('Gunakan akun petugas yang dibuat di komputer ini.');
+    $('#database-lokal').prop('disabled',true);
     if (instalasi) {
         $('#judul-login').text('Siapkan aplikasi');
-        $('#keterangan').text('Buat akun petugas lokal. Database dan data contoh akan disiapkan otomatis. Gunakan password latihan minimal 8 karakter.');
-        $('#password').attr('autocomplete','new-password');
-        $('#masuk').text('Buat database dan akun').prop('disabled', !hasil.lokal);
+        $('#keterangan').text('Buat database kosong dahulu. Aplikasi akan menyiapkan tabel dan data contoh.');
+        $('#database-lokal').prop('hidden',false).prop('disabled',hasil.tersimpan);
+        for (let key of ['database','host','port','pengguna']) $('#'+key).val(hasil[key]);
+        if (hasil.tersimpan) $('#env-info').text('Koneksi mengikuti be/assets/env.php. Edit file lokal tersebut jika perlu.');
+        $('#password').attr({'autocomplete':'new-password','placeholder':'Minimal 8 karakter'});
+        $('#masuk').text('Buat tabel dan akun').prop('disabled', !hasil.lokal);
         if (!hasil.lokal) $('#pesan').text('Buka dari localhost untuk instalasi pertama.');
     }
 }).fail(function (xhr) {
-    $('#kabar').prop('hidden',false).addClass('alert alert-danger').text(xhr.responseJSON?.msg || 'Gunakan URL localhost melalui XAMPP. Baca baca-petunjuk.html.');
+    $('#kabar').prop('hidden',false).addClass('alert alert-danger').text((xhr.responseJSON?.msg || 'Gunakan localhost melalui XAMPP.')+' Periksa be/assets/env.php dan petunjuk UAS.');
 });
 
 $('#akun').on('submit', function (e) {
@@ -55,11 +70,13 @@ $('#keluar').on('click', function () {
 });
 
 // Judul dan rute berasal dari daftar modul yang sudah disiapkan untuk kelas ini.
-function buatMenu() {
+function buatMenu(daftarAktif) {
     $('#menu').html('<a href="#beranda">Beranda</a>');
     let grup = '';
     let kotak;
-    $.each(daftarModul, function (i, item) {
+    // Kode tugas tetap dapat dibuka langsung dari petunjuk sebelum masuk menu.
+    let tersedia = daftarModul.filter(function (item) { return daftarAktif.includes(item.path); });
+    $.each(menuTetap.concat(tersedia), function (i, item) {
         if (grup !== item.grup) {
             grup = item.grup;
             $('#menu').append($('<strong>').text(grup));
@@ -83,7 +100,7 @@ $('#cari').on('input', function () {
 function bukaHalaman() {
     if ($('#aplikasi').prop('hidden')) return;
     let kode = location.hash.slice(1).toUpperCase();
-    aktif = daftarModul.find(function (item) { return item.kode.includes(kode); });
+    aktif = menuTetap.concat(daftarModul).find(function (item) { return item.kode.includes(kode); });
     $('#beranda').prop('hidden',!!aktif);
     $('#modul').prop('hidden',!aktif);
     $('#menu a').removeClass('active');
@@ -103,7 +120,13 @@ function bukaHalaman() {
     $('#urutan').text('Minggu 1–4 · '+aktif.kode.join(' → '));
     $('#judul-baca').text(aktif.baca);
     $('#judul-aksi').text(aktif.aksi);
-    $('#contoh').attr('src','acuan/'+aktif.kode[0]+'.png');
+    if (menuTetap.includes(aktif)) {
+        $('#urutan').text('Contoh CRUD dan cetak PDF · Data latihan terpisah dari transaksi kelas.');
+        $('#acuan').prop('hidden',true);
+    } else {
+        $('#acuan').prop('hidden',false);
+        $('#contoh').attr('src','acuan/'+aktif.kode[0]+'.png');
+    }
     muatBagian('baca');
     muatBagian('aksi');
 }
@@ -119,3 +142,17 @@ function muatBagian(bagian) {
 }
 $(window).on('hashchange',bukaHalaman);
 $(window).on('pageshow',function(e){if(e.originalEvent.persisted)window.location.reload();});
+
+// Pakai fungsi ini pada M4. Hanya salinan area laporan yang dibawa ke dialog cetak.
+function cetakPDF(selector) {
+    let laporan = $(selector).first().clone();
+    if (!laporan.length) return;
+    laporan.find('button,form,.tanpa-cetak,script').remove();
+    $('#lembar-cetak').empty().append(laporan);
+    $('body').addClass('mencetak');
+    window.print();
+}
+$(window).on('afterprint', function () {
+    $('body').removeClass('mencetak');
+    $('#lembar-cetak').empty();
+});

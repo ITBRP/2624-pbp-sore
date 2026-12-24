@@ -5,6 +5,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['status'=>'error','msg'=>'Gunakan POST.']);
     exit();
 }
+if (!$ada) {
+    http_response_code(409);
+    echo json_encode(['status'=>'error','msg'=>'Selesaikan instalasi dahulu.']);
+    exit();
+}
 // Parameter dikirim terpisah dari teks query.
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';

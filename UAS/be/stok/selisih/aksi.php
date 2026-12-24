@@ -7,6 +7,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit();
 }
 // Tabel opname+barang. Parameter awal, akhir.
-// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/aksi.php.
+// Ganti respons 501 di bawah dengan pekerjaan pada Issue. Lihat be/contoh/baca.php.
 http_response_code(501);
 echo json_encode(['status'=>'error','msg'=>'SR-061 belum diimplementasikan.']);

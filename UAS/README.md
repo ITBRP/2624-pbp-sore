@@ -1,11 +1,25 @@
-# UAS · Inventaris dan Penjualan · Sore
+# Petunjuk UAS
 
-1. Gunakan branch `UAS`, letakkan repo di htdocs, lalu nyalakan Apache dan MySQL di XAMPP.
-2. Buka [http://localhost/2624-pbp-sore/UAS/](http://localhost/2624-pbp-sore/UAS/) dan sesuaikan nama folder. Buat akun lokal untuk menjalankan instalasi otomatis.
-3. Baca **baca-petunjuk.html** di browser untuk rincian instalasi, UI, API dan daftar pekerjaan. Gunakan [Issues kelas](https://github.com/ITBRP/2624-pbp-sore/issues) untuk melihat tugas.
-4. Satu fitur terdiri dari empat tugas mingguan. Edit hanya file yang ditunjuk oleh Issue dan buat PR ke `UAS`.
+**Inventaris dan Penjualan · Sore · PBP 2026**  
+23 fitur untuk 23 mahasiswa. Setiap mahasiswa mengerjakan empat Issue pada satu fitur dari API sampai tampilan. [Cari Issue kelas](https://github.com/ITBRP/2624-pbp-sore/issues) dan gunakan filter `assignee:@me` sesudah dosen menetapkan akun.
 
-Aplikasi ini disiapkan untuk latihan di komputer lokal. Respons 501 pada file tugas berarti implementasi mahasiswa masih ditunggu.
+## Mulai dari sini
+
+1. Pastikan pekerjaan lokal aman. Dari repo kelas jalankan `git fetch origin`, `git switch UAS` lalu `git pull --ff-only origin UAS`. Untuk salinan baru di htdocs gunakan `git clone -b UAS https://github.com/ITBRP/2624-pbp-sore.git`.
+2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.1+, mysqli dan mbstring. Di [phpMyAdmin](http://localhost/phpmyadmin/) buat **database kosong** `uas_pbp26_sr` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
+3. Buka [aplikasi lokal](http://localhost/2624-pbp-sore/UAS/) dan sesuaikan nama folder maupun port. Isi koneksi MySQL dan akun latihan, lalu klik **Buat tabel dan akun**. Login dengan akun petugas. Aplikasi ini untuk localhost.
+4. Coba **Catatan petugas** di beranda. Tambah, baca, ubah dan hapus catatan. Klik **Cetak / Simpan PDF** dan pilih **Simpan sebagai PDF**. Contoh ini memakai tabel latihan terpisah.
+5. Buka [Petunjuk UAS di localhost](http://localhost/2624-pbp-sore/UAS/baca-petunjuk.html) atau klik **Petunjuk** di aplikasi untuk melihat peta Issue, acuan UI, cara kerja Git, Postman dan penyelesaian masalah.
+
+## Struktur dan cara kerja
+
+- `be/assets/env.php` dibuat saat instalasi. Jika izin tulis terbatas, salin `env-contoh.php` di folder yang sama menjadi `env.php` lalu sesuaikan. Jangan commit berkas lokal ini.
+- `fe/assets/env.js` menyimpan alamat API relatif dan contoh menu. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
+- `be/contoh/catatan.php` dan `fe/contoh/` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
+- Selama M1, uji API dengan sesi login. HTTP 501 berarti file tugas belum diimplementasikan. Akses langsung fitur dari peta tugas tetap tersedia.
+- Saat M2, hapus komentar `<!-- MENU NONAKTIF -->` di baris pertama file baca milikmu. Muat ulang agar menu muncul. Cukup edit file yang ditunjuk Issue.
+- Setiap minggu buat satu branch dari UAS terbaru sesuai nama di Issue. Buat satu PR ke **UAS** dengan kode, nomor Issue dan bukti uji. Hindari data pribadi, sandi, cookie dan env lokal. Setelah review dan merge, dosen menutup Issue.
+- Setiap kartu bernilai 25% dari paket individu. Sertakan bukti hasil normal, kasus batas atau gagal, dan perbandingan dengan sumber data. M5 untuk integrasi serta revisi.
 
 ### Urutan demonstrasi per minggu
 
@@ -29,3 +43,6 @@ Mahasiswa dapat bekerja paralel memakai data awal. Urutkan demo di tiap minggu d
 | 4. Laporan dan ringkasan | SR-017 – SR-023 | SR-040 – SR-046 | SR-063 – SR-069 | SR-086 – SR-092 |
 
 **Uji penerimaan akhir** · Pilih barang dan pemasok. Terima 10 buku tulis, lalu jual 2 buku seharga Rp8.000 per unit. Dari pembayaran Rp20.000, cek kembalian Rp4.000. Stok naik bersih 8 dan omzet bertambah Rp16.000.
+
+
+Simpan laporan transaksi sebagai PDF, cocokkan angka dengan data sumber, lalu uji logout dan akses API tanpa sesi.

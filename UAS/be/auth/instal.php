@@ -7,6 +7,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($_SERVER['REMOTE_ADDR'], 
     echo json_encode(['status'=>'error','msg'=>'Buka ulang halaman melalui localhost.']);
     exit();
 }
+require __DIR__.'/pengaturan.php';
+// Hanya petugas yang sudah login boleh menambah tabel demo pada versi lama.
+if (isset($_POST['perbarui'])) {
+    if (empty($_SESSION['pengguna_id']) || !$tersimpan || !$koneksi->query('SELECT nama FROM uas_migrasi LIMIT 1')) {
+        http_response_code(403);
+        echo json_encode(['status'=>'error','msg'=>'Silakan login terlebih dahulu.']);
+        exit();
+    }
+    if (!$koneksi->query(file_get_contents(__DIR__.'/../migrations/008_catatan_demo.sql')) ||
+        !$koneksi->query("INSERT IGNORE INTO uas_migrasi(nama) VALUES ('008_catatan_demo.sql')")) {
+        http_response_code(500);
+        echo json_encode(['status'=>'error','msg'=>'Periksa izin membuat tabel demo.']);
+        exit();
+    }
+    echo json_encode(['status'=>'success','msg'=>'Tabel demo siap.']);
+    exit();
+}
 $user = $_POST['username'] ?? '';
 $pass = $_POST['password'] ?? '';
 if (!is_string($user) || !preg_match('/^[a-zA-Z0-9_]{3,30}$/D', $user) || !is_string($pass) || strlen($pass)<8 || strlen($pass)>72 || str_contains($pass, chr(0))) {
@@ -26,14 +43,6 @@ if (!$lock || $lock->fetch_assoc()['berhasil'] != 1) {
     echo json_encode(['status'=>'error','msg'=>'Instalasi sedang diproses.']);
     exit();
 }
-if (!$ada) {
-    $koneksi->query("CREATE DATABASE IF NOT EXISTS `$db_name` CHARACTER SET utf8mb4");
-}
-if (!$koneksi->select_db($db_name)) {
-    http_response_code(500);
-    echo json_encode(['status'=>'error','msg'=>'Buat database kosong sesuai env di phpMyAdmin lalu coba lagi.']);
-    exit();
-}
 // Jangan menyentuh database lama milik pengguna. Penanda hanya dibuat pada database kosong.
 $tables = $koneksi->query('SHOW TABLES');
 if (!$tables || ($tables->num_rows>0 && !$koneksi->query('SELECT nama FROM uas_migrasi LIMIT 1'))) {
@@ -46,6 +55,26 @@ if ($cek && $cek->num_rows > 0) {
     http_response_code(409);
     echo json_encode(['status'=>'error','msg'=>'Aplikasi sudah terpasang. Silakan masuk.']);
     exit();
+}
+// Simpan sekali setelah database diperiksa. Mode x mencegah penimpaan env milik pengguna.
+if (!$tersimpan) {
+    $isi = "<?php\n// Lokal. Jangan commit file ini.\n";
+    foreach (['db_host','db_port','db_user','db_password','db_name'] as $key) {
+        $isi .= '$'.$key.' = '.var_export($$key, true).";\n";
+    }
+    $path = __DIR__.'/../assets/env.php';
+    $file = @fopen($path, 'x');
+    if (!$file || fwrite($file, $isi) !== strlen($isi)) {
+        if ($file) {
+            fclose($file);
+            unlink($path);
+        }
+        http_response_code(500);
+        echo json_encode(['status'=>'error','msg'=>'Periksa izin tulis be/assets atau salin env-contoh.php ke env.php dan sesuaikan koneksi. Muat ulang.']);
+        exit();
+    }
+    fclose($file);
+    @chmod($path, 0600);
 }
 $koneksi->query('CREATE TABLE IF NOT EXISTS uas_migrasi (nama VARCHAR(150) PRIMARY KEY, waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');
 // Satu query per file. Migrasi yang sudah berhasil dilewati jika koneksi sempat terputus.
