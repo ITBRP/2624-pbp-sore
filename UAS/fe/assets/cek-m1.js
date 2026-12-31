@@ -4,6 +4,7 @@ $('#cek-m1').on('click', function () {
     tombol.prop('disabled', true).text('Memeriksa…');
     $('#hasil-m1').prop('hidden', false);
     $('#baris-m1').empty();
+    let tersedia = [];
     let selesai = 0;
     let sesuai = 0;
     let kosong = 0;
@@ -26,6 +27,16 @@ $('#cek-m1').on('click', function () {
             return;
         }
         let item = daftarModul[selesai];
+        if (!tersedia.includes(item.path)) {
+            let baris = $('<tr>').appendTo('#baris-m1');
+            $('<td>').text(item.kode[0]).appendTo(baris);
+            $('<td>').text(item.baca).appendTo(baris);
+            $('<td>').text('Belum dikerjakan · Buat UAS/be/' + item.path + '/baca.php').appendTo(baris);
+            belum++;
+            selesai++;
+            lanjut();
+            return;
+        }
         let url = base_url + item.path + '/baca.php' + item.parameter;
         let baris = $('<tr>').appendTo('#baris-m1');
         let tujuan = $('<a>').attr({href:url, target:'_blank', rel:'noopener'}).text(item.kode[0]);
@@ -60,13 +71,8 @@ $('#cek-m1').on('click', function () {
                 }
             },
             error: function (xhr) {
-                if (xhr.status === 501) {
-                    hasil.text('501 · Belum dikerjakan').addClass('text-secondary');
-                    belum++;
-                } else {
-                    hasil.text(xhr.status ? 'Periksa HTTP ' + xhr.status + ' dan JSON.' : 'Periksa koneksi.');
-                    periksa++;
-                }
+                hasil.text(xhr.status ? 'Periksa HTTP ' + xhr.status + ' dan JSON.' : 'Periksa koneksi.');
+                periksa++;
             },
             complete: function () {
                 selesai++;
@@ -74,5 +80,12 @@ $('#cek-m1').on('click', function () {
             }
         });
     }
-    lanjut();
+    // Baca ulang agar file baru terdeteksi tanpa login ulang.
+    $.getJSON(base_url + 'auth/menu.php', function (res) {
+        tersedia = res.api;
+        lanjut();
+    }).fail(function () {
+        $('#jumlah-m1').text('Daftar API gagal dimuat. Coba lagi.');
+        tombol.prop('disabled', false).text('Periksa ulang');
+    });
 });

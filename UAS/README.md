@@ -17,8 +17,8 @@
 - Jangan commit `be/assets/env.php`. Gunakan data latihan untuk screenshot.
 - `fe/assets/env.js` dan `be/assets/env.php` adalah file lokal yang diabaikan Git. Menu bersama ada di `fe/assets/menu.js`. Jangan simpan kata sandi di JavaScript. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
 - `be/contoh/baca.php`, `be/contoh/aksi.php`, `fe/contoh/baca.html` dan `fe/contoh/aksi.html` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
-- Selama M1, uji API dengan sesi login. HTTP 501 berarti file tugas belum diimplementasikan. Akses langsung fitur dari peta tugas tetap tersedia.
-- Saat M2, hapus komentar `<!-- MENU NONAKTIF -->` di baris pertama file baca milikmu. Muat ulang agar menu muncul. Cukup edit file yang ditunjuk Issue.
+- Selama M1, uji API dengan sesi login. Buat sendiri folder fitur dan file PHP sesuai Issue. Pemeriksa menandai file yang belum ada sebagai **Belum dikerjakan**. Akses langsung fitur dari peta tugas tetap tersedia.
+- Buat folder fitur di `fe` dan file `baca.html` pada M2. Setelah aplikasi dimuat ulang, menu muncul otomatis. Pada M3 dan M4 tambahkan file aksi di folder fitur masing-masing.
 - Setiap minggu buat satu branch dari master terbaru sesuai nama di Issue. Buat satu PR ke **master** dengan kode, nomor Issue dan bukti uji. Hindari data pribadi, sandi, cookie dan env lokal. Setelah review dan merge, dosen menutup Issue.
 - Setiap kartu bernilai 25% dari paket individu. Sertakan bukti hasil normal, kasus batas atau gagal, dan perbandingan dengan sumber data. M5 untuk integrasi serta revisi.
 

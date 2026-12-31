@@ -38,33 +38,34 @@ $db_name = 'uas_pbp26_sr';</pre>
 <li>M4 — <code>fe/contoh/aksi.html</code> mengirim formulir. Lihat tombol hapus dan cetak pada baris tabel di <code>fe/contoh/baca.html</code>.</li></ol>
 </section>
 <section class="panel"><h2>3. Kerjakan satu Issue per minggu</h2>
+<p>Contoh untuk Profil saya. Dari folder UAS, buka <code>be</code> dan buat folder <code>akun</code>, lalu <code>profil</code> di dalamnya. Buat <code>baca.php</code> pada minggu 1. Pada minggu 2 ulangi susunan folder di <code>fe</code> untuk <code>baca.html</code>. Minggu 3 dan 4 gunakan kembali dua folder tersebut. Ikuti nama pada kartu masing-masing.</p>
 <div class="table-responsive"><table class="table"><thead><tr><th>Minggu</th><th>Fokus</th><th>File di folder fitur</th><th>Hasil</th></tr></thead><tbody>
 <tr><td>1</td><td>Backend</td><td><code>be/…/baca.php</code></td><td>GET untuk membaca data</td></tr>
 <tr><td>2</td><td>Frontend</td><td><code>fe/…/baca.html</code></td><td>Tabel atau ringkasan dari API pertama</td></tr>
 <tr><td>3</td><td>Backend</td><td><code>be/…/aksi.php</code></td><td>Validasi dan proses sesuai tugas</td></tr>
 <tr><td>4</td><td>Frontend</td><td><code>fe/…/aksi.html</code></td><td>Form, konfirmasi atau cetak PDF</td></tr>
 <tr><td>5</td><td>Integrasi</td><td>Empat file milik sendiri</td><td>Uji bersama dan perbaiki hasil review</td></tr></tbody></table></div>
-<p>Setiap Issue berbobot 25% dari paket individu. Baca lokasi file dan ketentuan di Issue. Mulai dari branch <code>master</code> yang sudah diperbarui. Buat branch tugas sesuai nama pada Issue dan pindah ke sana. Kerjakan hanya file yang disebutkan. Buat PR ke <code>master</code> untuk tiap Issue. Sertakan tautan Issue, hasil yang diharapkan, hasil aktual dan screenshot. Tunggu integrasi tugas sebelumnya atau koordinasikan dengan dosen bila tugas berikutnya memerlukan file yang belum di-merge.</p>
+<p>Setiap Issue berbobot 25% dari paket individu. Buat sendiri folder dan file pada lokasi di Issue. Pakai kembali folder yang sudah ada. Mulai dari branch <code>master</code> yang sudah diperbarui. Buat branch tugas sesuai nama pada Issue dan pindah ke sana. Kerjakan hanya file yang disebutkan. Buat PR ke <code>master</code> untuk tiap Issue. Sertakan tautan Issue, hasil yang diharapkan, hasil aktual dan screenshot. Tunggu integrasi tugas sebelumnya atau koordinasikan dengan dosen bila tugas berikutnya memerlukan file yang belum di-merge.</p>
 <details class="mb-3"><summary>Contoh perintah Git untuk SR-001</summary><p>Dari root repo, periksa <code>git status</code> dan amankan pekerjaan lokal. Ganti branch dan file sesuai Issue sendiri.</p>
 <pre class="bg-light p-3 rounded">git fetch origin
 git switch master
 git pull --ff-only origin master
 git switch -c UAS_SR_001
-# Sesudah mengubah dan menguji satu file
+# Sesudah membuat dan menguji satu file
 git add UAS/be/akun/profil/baca.php
 git commit -m "SR-001 Profil saya"
 git push -u origin UAS_SR_001</pre><p>Buka Pull Request dengan base <code>master</code>. Tulis kode dan nomor Issue seperti <code>SR-001 #12</code>. Lampirkan bukti sesuai kartu. Setelah merge, dosen memeriksa hasil dan menutup Issue. Mulai minggu berikutnya dari master terbaru.</p></details>
 <p>Jangan commit env.php, gambar unggahan, akun, cookie, NIM atau password. Gunakan data contoh untuk bukti uji karena PR di repo ini bersifat publik.</p></section>
 <section class="panel"><h2>Target demonstrasi mingguan</h2>
 <p>Sebelum demonstrasi, gunakan branch master yang memuat PR yang telah digabung. Hasil pemeriksaan hanya mencerminkan kode yang ada di komputer ini.</p>
-<ol><li><b>M1 · API baca.</b> Setelah login pilih <b>Cek API minggu 1</b> di beranda. Periksa GET, status, struktur JSON, dan jumlah baris. Klik kode pada hasil untuk melihat JSON. Data kosong harus diuji ulang. HTTP 501 berarti kode awal belum diganti.</li>
+<ol><li><b>M1 · API baca.</b> Setelah login pilih <b>Cek API minggu 1</b> di beranda. Periksa GET, status, struktur JSON, dan jumlah baris. Klik kode pada hasil untuk melihat JSON. Data kosong harus diuji ulang. Belum dikerjakan berarti file belum ditemukan. Periksa nama dan letak folder.</li>
 <li><b>M2 · Tampilan baca.</b> Cocokkan data di browser dengan hasil M1. Uji filter, data kosong dan pesan gagal. Aksi simpan belum diperlukan.</li>
 <li><b>M3 · API aksi.</b> Gunakan data awal. Uji sukses dan penolakan di Postman. Cocokkan hasil melalui API baca atau database. Untuk laporan, bandingkan total dengan data sumber.</li>
 <li><b>M4 · Tampilan aksi.</b> Uji form atau cetak di browser. Muat ulang untuk memeriksa hasil. Gunakan data terpisah untuk uji hapus.</li>
 <li><b>M5 · Integrasi.</b> Ikuti skenario di bagian 5 dan periksa logout serta seluruh hasil perbaikan.</li></ol>
 <p>Semua tim boleh mulai paralel. Gunakan urutan ini saat menguji bersama.</p><ol><li>Akun</li><li>Barang dan pemasok</li><li>Stok dan penjualan</li><li>Laporan dan ringkasan</li></ol></section><section id="ui" class="panel"><h2>4. Gunakan template bersama</h2>
 <h3>Aktifkan menu tugas</h3>
-<p>Masuk ke <a href="#peta">peta tugas</a> dan klik nama fitur untuk pratinjau, misalnya <a href="index.html#SR-001">SR-001</a>. Pada M2 hapus komentar <code>&lt;!-- MENU NONAKTIF --&gt;</code> dari baris pertama <code>fe/…/baca.html</code> milikmu. Ganti isi fragmen lalu muat ulang. Menu otomatis muncul dari daftar <code>fe/assets/modul.js</code>. Tidak perlu mengubah file bersama.</p>
+<p>Masuk ke <a href="#peta">peta tugas</a> dan klik nama fitur untuk pratinjau, misalnya <a href="index.html#SR-001">SR-001</a>. Pada M2 buat folder fitur dan <code>baca.html</code> sesuai Issue. Simpan dan muat ulang aplikasi agar menu muncul. Pada M4 tambahkan <code>aksi.html</code> di folder yang sama. Nama menu mengikuti <code>fe/assets/modul.js</code>.</p>
 <details class="mb-3"><summary>Contoh membuat menu di luar daftar tugas</summary>
 <p>Untuk latihan lokal saja, salin <code>fe/contoh/</code> menjadi <code>fe/latihan/</code>. Di bagian akhir <code>fe/assets/menu.js</code> tambahkan baris berikut. Gunakan kode unik, lalu buka <code>index.html#LATIHAN</code>. Ubah alamat API kedua fragmen jika datanya berbeda.</p>
 <pre class="bg-light p-3">menuTetap.push({
@@ -72,12 +73,12 @@ git push -u origin UAS_SR_001</pre><p>Buka Pull Request dengan base <code>master
     path: 'latihan', baca: 'Daftar', aksi: 'Form'
 });</pre><p>Jangan sertakan perubahan latihan ini dalam PR tugas.</p></details>
 <h3>Frontend</h3>
-<p>Menu, header, login, Bootstrap dan jQuery dimuat sekali di <code>index.html</code>. Setiap fitur punya dua area, baca di atas dan aksi di bawah. Cukup edit isi file HTML tugas. Ikuti screenshot di bagian <b>Acuan tampilan</b>. Jangan membuat ulang tag html, head, body, menu atau script pustaka.</p>
+<p>Menu, header, login, Bootstrap dan jQuery dimuat sekali di <code>index.html</code>. Setiap fitur punya dua area, baca di atas dan aksi di bawah. Buat sendiri file HTML sesuai Issue. Ikuti screenshot di bagian <b>Acuan tampilan</b>. Jangan membuat ulang tag html, head, body, menu atau script pustaka.</p>
 <p>Buka <code>fe/contoh/baca.html</code> dan <code>fe/contoh/aksi.html</code> di editor untuk melihat pola. Gunakan <code>base_url + 'akun/profil/baca.php'</code> untuk contoh alamat API. Sesuaikan dengan fitur kalian. Script jQuery diletakkan di bawah elemen HTML pada fragmen. Gunakan ID elemen berbeda di kedua bagian. Tampilkan teks API lewat <code>.text()</code>. Setelah berhasil menyimpan, panggil <code>muatBagian('baca')</code>.</p>
 <p>Gunakan <code>table-responsive</code> untuk tabel, <code>form-control</code> untuk input dan <code>form-select</code> untuk pilihan. Gunakan <code>novalidate</code>, tampilkan pesan API di bawah isian dan pertahankan nilai lain. Uji layar sempit serta data kosong.</p>
 <h3>Cetak laporan PDF</h3><p>Lihat <code>fe/contoh/baca.html</code>. Tampilkan judul, tanggal atau filter, rincian serta total di satu area. Setelah data dimuat, panggil <code>cetakPDF('#laporan')</code> dari tombol. Elemen dengan class <code>tanpa-cetak</code> tidak ikut dicetak. Pilih <b>Simpan sebagai PDF</b> di dialog, nonaktifkan header dan footer browser, lalu periksa kembali berkasnya.</p>
 <h3>Backend</h3>
-<p>Ikuti file <code>be/contoh/baca.php</code> dan <code>be/contoh/aksi.php</code> untuk CRUD. Pertahankan baris include di file tugas karena letak foldernya berbeda dari contoh. Variabel <code>$koneksi</code>, <code>$pengguna_id</code> dan <code>$base_url</code> tersedia sesudah cek sesi. Lihat nama kolom di <code>be/migrations/</code>. Jangan mengubah struktur tabel sendiri. Gunakan format tanggal YYYY-MM-DD dan rupiah bulat. Bungkus perubahan terkait dalam satu transaksi database.</p>
+<p>Ikuti file <code>be/contoh/baca.php</code> dan <code>be/contoh/aksi.php</code> untuk CRUD. Di awal file PHP fitur, panggil <code>require_once __DIR__ . '/../../assets/cek-sesi.php';</code> setelah tag pembuka PHP. Folder fitur dua tingkat di bawah <code>be</code>. Pemeriksaan sesi menyediakan <code>$koneksi</code> dan <code>$pengguna_id</code>. Periksa metode permintaan sesuai Issue. Lihat nama kolom di <code>be/migrations/</code>. Jangan mengubah struktur tabel sendiri. Gunakan format tanggal YYYY-MM-DD dan rupiah bulat. Bungkus perubahan terkait dalam satu transaksi database.</p>
 <details class="mb-3"><summary>Pola transaksi untuk dua perubahan yang harus berhasil bersama</summary>
 <p>Validasi input lebih dahulu. Panggil <code>bind_param()</code> sebelum <code>execute()</code> agar berjalan mulai PHP 8.0. Gunakan <code>i</code> untuk integer dan <code>s</code> untuk teks. Di dalam transaksi, kunci baris yang dipakai lewat SELECT … FOR UPDATE, periksa ulang syarat dan jalankan perubahan kedua hanya jika yang pertama berhasil. Sesuaikan variabel berikut dengan fitur.</p>
 <pre class="bg-light p-3">$koneksi-&gt;begin_transaction();
@@ -93,7 +94,7 @@ if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
     // Kirim pesan gagal dan hentikan proses.
 }</pre></details>
 <p>Untuk Postman, kirim POST ke <code data-url="be/auth/login.php"></code> dengan form-data <code>username</code> dan <code>password</code>. Pakai alamat dan port yang sama untuk API berikutnya agar cookie sesi ikut terkirim. Uji GET <code>be/contoh/baca.php</code>. Setelah itu ganti URL dan metode sesuai Issue. Untuk data bawaan gunakan periode 1–31 Desember 2026. Hasil dapat berbeda sesudah data diubah. Samarkan cookie dan password sebelum mengambil screenshot.</p>
-<p>HTTP 501 menandakan titik awal pekerjaan. Ganti bagian itu dengan implementasi kalian. Gunakan 200 untuk sukses, 201 untuk data baru, 400 untuk input, 401 untuk belum login, 404 untuk ID tidak ditemukan, 405 untuk metode salah dan 409 untuk konflik. Lihat contoh format di bawah.</p>
+<p>Gunakan 200 untuk sukses, 201 untuk data baru, 400 untuk input, 401 untuk belum login, 404 untuk ID tidak ditemukan, 405 untuk metode salah dan 409 untuk konflik. Lihat contoh format di bawah.</p>
 <pre class="bg-light p-3 rounded">{
   "status": "error",
   "msg": "Periksa isian",

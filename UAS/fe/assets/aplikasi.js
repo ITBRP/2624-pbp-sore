@@ -5,6 +5,7 @@ if (typeof base_url === 'undefined' || base_url !== alamatAPI) {
     window.base_url = alamatAPI;
 }
 var aktif;
+var halamanFitur = {baca: [], aksi: []};
 
 // Jika sesi habis saat memakai API, kembali ke formulir masuk.
 $(document).ajaxError(function (event, xhr) {
@@ -19,6 +20,8 @@ $.getJSON(base_url+'auth/status.php', function (hasil) {
     $('#aplikasi, #keluar').prop('hidden', false);
     $('#nama').text(hasil.username);
     $.getJSON(base_url+'auth/menu.php', function (res) {
+        halamanFitur.baca = res.data;
+        halamanFitur.aksi = res.aksi;
         buatMenu(res.data);
         bukaHalaman();
     }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
@@ -109,6 +112,13 @@ function bukaHalaman() {
 function muatBagian(bagian) {
     let item = aktif;
     let path = 'fe/'+item.path+'/'+bagian+'.html';
+    // Fitur mahasiswa dibuat bertahap. Contoh kelas selalu tersedia.
+    if (!menuTetap.includes(item) && !halamanFitur[bagian].includes(item.path)) {
+        let minggu = bagian === 'baca' ? 2 : 4;
+        $('#' + bagian).text('Minggu ' + minggu + ' · ' + item.kode[minggu-1] +
+            ' · Buat UAS/' + path + ' lalu muat ulang halaman.');
+        return;
+    }
     $.get(path, function (html) {
         // Abaikan respons lama jika petugas sudah pindah halaman.
         if (item===aktif) $('#'+bagian).html(html);
