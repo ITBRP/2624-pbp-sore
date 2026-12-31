@@ -1,7 +1,7 @@
 <!-- BUKA FILE INI DI BROWSER. Pakai alamat server PHP lokal untuk menjalankan aplikasi. -->
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Petunjuk UAS · Sore</title><link rel="stylesheet" href="fe/assets/bootstrap.min.css"><link rel="stylesheet" href="fe/assets/kelas.css">
-<style>main{max-width:1040px;margin:30px auto;padding:0 18px}section{margin:20px 0}li{margin:10px 0}code{overflow-wrap:anywhere;color:#205a79}p{margin:.5rem 0}h3{margin-top:20px}td,th{vertical-align:middle}.table a{white-space:nowrap}.top{display:flex;gap:12px;flex-wrap:wrap}.jump{display:inline-block;padding:5px}</style></head>
+<style>main{max-width:1040px;margin:30px auto;padding:0 18px}section{margin:20px 0}li{margin:10px 0}code{overflow-wrap:anywhere;color:#205a79}p{margin:.5rem 0}h3{margin-top:20px}td,th{vertical-align:middle}.table a{white-space:nowrap}.top{display:flex;gap:12px;flex-wrap:wrap}.jump{display:inline-block;padding:5px}.postman{margin:1rem 0 1.5rem}.postman a{display:block;cursor:zoom-in;border:1px solid #ced8de;border-radius:10px;overflow:hidden}.postman img{display:block;width:100%;height:auto}.postman figcaption{font-size:.95rem;margin-top:.45rem;color:#334e60}#postman{scroll-margin-top:1rem}</style></head>
 <body><header><div class="bar"><a class="brand" href="index.html"><span>SR</span>Inventaris dan Penjualan</a><a href="https://github.com/ITBRP/2624-pbp-sore/issues" class="help">Issues kelas ↗</a></div></header><main>
 <small>PEMROGRAMAN BERBASIS PLATFORM · SORE</small><h1>Petunjuk UAS</h1>
 <p>Setiap mahasiswa mengerjakan satu fitur dalam empat Issue. Database, login, navigasi dan tampilan dasar sudah disediakan. Keempat tugas boleh diselesaikan dalam satu hari.</p>
@@ -29,17 +29,21 @@
 <li>Pilih metode <b>POST</b> dan masukkan URL login di atas. Di <b>Authorization</b>, pilih <b>No Auth</b>.</li>
 <li>Buka <b>Body → form-data</b>. Centang kedua baris berikut. Pilih tipe <b>Text</b> untuk keduanya.
 <table class="table table-sm"><thead><tr><th>Key</th><th>Value awal</th></tr></thead><tbody><tr><td><code>username</code></td><td><code>admin</code></td></tr><tr><td><code>password</code></td><td><code>admin</code></td></tr></tbody></table>Jika sudah mengganti sandi, gunakan sandi terbaru.</li>
-<li>Klik <b>Send</b>. Cari <b>200 OK</b> dan pesan <b>Login berhasil</b>. Di panel respons bagian bawah, buka objek <code>data</code> dan salin seluruh nilai <code>token</code> di antara tanda petik. Jangan ikut menyalin tanda petik, koma, atau nama kolom.</li>
 </ol>
-<figure><a href="acuan/postman-login.jpg"><img class="img-fluid rounded" src="acuan/postman-login.jpg" alt="Login POST dengan dua baris form-data dan nilai token yang disorot pada baris 7 respons"></a><figcaption>Nilai yang disorot di baris 7 berasal dari login lokal dan sudah dicabut. Gunakan token hasil login sendiri.</figcaption></figure>
+<figure class="postman"><a href="acuan/postman-login.jpg"><img width="2048" height="544" src="acuan/postman-login.jpg" alt="POST login dengan username dan password pada Body form-data"></a><figcaption>Centang kedua baris agar Postman mengirim username dan password.</figcaption></figure>
+<ol start="3"><li>Klik <b>Send</b>. Cari <b>200 OK</b> dan pesan <b>Login berhasil</b>. Di panel respons bagian bawah, buka objek <code>data</code> dan salin seluruh nilai <code>token</code> di antara tanda petik. Jangan ikut menyalin tanda petik, koma, atau nama kolom.</li>
+</ol>
+<figure class="postman"><a href="acuan/postman-respons.jpg"><img width="2048" height="656" src="acuan/postman-respons.jpg" alt="Respons login berhasil dengan nilai data.token disorot pada baris 7"></a><figcaption>Salin hanya bagian yang disorot pada baris 7. Token asli pada gambar sudah dicabut. Gunakan hasil login sendiri.</figcaption></figure>
 <h4>2. Periksa token dengan API yang sudah tersedia</h4>
 <p><b>GET</b> <code data-url="be/auth/status.php"></code> · <b>Wajib login</b></p>
 <ol>
 <li>Buka tab baru, pilih <b>GET</b> dan isi URL status di atas. Kosongkan <b>Params</b> dan <b>Body</b>.</li>
 <li>Buka <b>Authorization → Auth Type → Bearer Token</b>. Tempel nilai tadi di kotak <b>Token</b>. Postman menambahkan kata <code>Bearer</code> sendiri. Cukup isi kotak ini sekali per request.</li>
-<li>Klik <b>Send</b>. Pastikan hasilnya <b>200 OK</b>, <code>masuk</code> bernilai <code>true</code> dan <code>username</code> sesuai akunmu.</li>
 </ol>
-<figure><a href="acuan/postman-token.jpg"><img class="img-fluid rounded" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization dan respons 200 OK"></a><figcaption>Postman menutupi token dengan titik. Periksa hasilnya di panel Body bagian bawah.</figcaption></figure>
+<figure class="postman"><a href="acuan/postman-token.jpg"><img width="2048" height="560" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization"></a><figcaption>Pilih Bearer Token di kiri. Tempel token di kotak sebelah kanan. Postman menampilkan titik untuk menyembunyikan nilainya.</figcaption></figure>
+<ol start="3"><li>Klik <b>Send</b>. Pastikan hasilnya <b>200 OK</b>, <code>masuk</code> bernilai <code>true</code> dan <code>username</code> sesuai akunmu.</li>
+</ol>
+<figure class="postman"><a href="acuan/postman-status.jpg"><img width="2048" height="432" src="acuan/postman-status.jpg" alt="Respons GET status dengan HTTP 200, masuk true dan username admin"></a><figcaption>Jika username sesuai dan masuk bernilai true, token siap dipakai untuk menguji API tugas.</figcaption></figure>
 <p><b>Latihan</b> · Ubah ke <b>No Auth</b> dan kirim ulang. API harus menolak dengan <b>401</b>. Pilih lagi <b>Bearer Token</b>, tempel token dan pastikan hasilnya kembali <b>200</b>.</p>
 <h4>3. Uji endpoint pada kartu</h4>
 <p><b>GET</b> <code data-url="be/contoh/baca.php"></code> · <b>Wajib login</b>. Coba dahulu URL ini dengan langkah 2. Respons sukses memuat daftar data contoh.</p>

@@ -15,8 +15,8 @@
 
 Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap sesuai komputer kamu. Buat request sendiri di setiap tab Postman.
 
-1. **POST `be/auth/login.php` · tanpa token**. Pilih **No Auth**. Di **Body → form-data**, buat dua baris Text untuk `username` dan `password`. Nilai awal keduanya `admin`. Klik **Send** dan salin nilai `data.token` tanpa tanda petik. [Lihat gambar login](acuan/postman-login.jpg).
-2. **GET `be/auth/status.php` · wajib login**. Di tab baru, pilih **Authorization → Bearer Token**. Tempel nilai tadi ke **Token** tanpa mengetik kata Bearer. Klik **Send**. Pastikan HTTP 200 dan `masuk` bernilai `true`. [Lihat gambar Authorization](acuan/postman-token.jpg).
+1. **POST `be/auth/login.php` · tanpa token**. Pilih **No Auth**. Di **Body → form-data**, buat dua baris Text untuk `username` dan `password`. Nilai awal keduanya `admin`. Klik **Send** dan salin nilai `data.token` tanpa tanda petik. [Isian login](acuan/postman-login.jpg) · [Nilai token yang disalin](acuan/postman-respons.jpg).
+2. **GET `be/auth/status.php` · wajib login**. Di tab baru, pilih **Authorization → Bearer Token**. Tempel nilai tadi ke **Token** tanpa mengetik kata Bearer. Klik **Send**. Pastikan HTTP 200 dan `masuk` bernilai `true`. [Kolom Bearer Token](acuan/postman-token.jpg) · [Hasil pemeriksaan](acuan/postman-status.jpg).
 3. **API tugas · wajib login**. Buat request baru sesuai metode dan endpoint di Issue. Pasang Bearer Token pada setiap request. Isi Params dan Body sesuai kartu, lalu cocokkan hasilnya. Coba **No Auth** untuk menguji penolakan HTTP 401.
 4. **POST `be/auth/logout.php` · wajib login**. Kirim dengan token tanpa Body. Token yang sudah dipakai logout atau berumur 8 jam harus diganti dengan hasil login baru.
 
