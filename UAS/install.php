@@ -1,5 +1,5 @@
 <?php
-// Jalankan dari localhost setelah membuat database kosong dan menyalin env.php.
+// Jalankan dari localhost setelah membuat database kosong.
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 function selesai($kode, $pesan) {
@@ -10,14 +10,13 @@ function selesai($kode, $pesan) {
     echo '<a class="btn btn-primary" href="index.html">Halaman login</a> <a class="btn" href="petunjuk.html">Petunjuk</a></section></main></html>';
     exit;
 }
-if (!in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1','::1','::ffff:127.0.0.1'], true)
+require_once __DIR__.'/be/assets/lokal.php';
+if (!aksesLokal()
     || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
     selesai(403, 'Buka alamat install.php langsung dari localhost.');
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') selesai(405, 'Buka install.php lewat browser.');
-if (!is_file(__DIR__.'/be/assets/env.php')) selesai(400, 'Salin env-contoh.php menjadi env.php di be/assets lalu sesuaikan koneksinya.');
-require __DIR__.'/be/assets/env.php';
-require __DIR__.'/be/assets/koneksi.php';
+require __DIR__.'/be/assets/database.php';
 if (!$ada) selesai(400, 'Buat database kosong di phpMyAdmin sesuai nama pada env.php.');
 $kunci = $koneksi->prepare('SELECT GET_LOCK(?, 5) AS ok');
 $namaKunci = 'uas_'.sha1($db_name);

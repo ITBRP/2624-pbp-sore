@@ -1,2 +1,3 @@
-// Sesuaikan host, port dan folder dengan alamat aplikasi. Pertahankan garis miring terakhir.
-var base_url = 'http://localhost/2624-pbp-sore/UAS/be/';
+// Otomatis membentuk URL lengkap API dari halaman yang sedang dibuka.
+// Contoh hasil XAMPP: http://localhost/2624-pbp-sore/UAS/be/
+var base_url = new URL('be/', window.location.href).href;

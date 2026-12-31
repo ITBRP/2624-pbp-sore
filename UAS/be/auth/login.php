@@ -5,7 +5,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['status'=>'error','msg'=>'Gunakan POST.']);
     exit();
 }
-if (!$ada || !$koneksi->query('SELECT id FROM kategori_barang LIMIT 1')) {
+if (!$ada) {
+    http_response_code(409);
+    echo json_encode(['status'=>'error','msg'=>'Database belum tersedia. Buat database sesuai petunjuk atau periksa nama database di be/assets/env.php.']);
+    exit();
+}
+if (!$koneksi->query('SELECT id FROM kategori_barang LIMIT 1')) {
     http_response_code(409);
     echo json_encode(['status'=>'error','msg'=>'Ikuti petunjuk konfigurasi lalu buka install.php terlebih dahulu.']);
     exit();

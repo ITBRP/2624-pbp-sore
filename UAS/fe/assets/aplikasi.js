@@ -1,5 +1,9 @@
-// Jika env.js belum disalin, gunakan URL lengkap API dari lokasi halaman.
-if (typeof base_url === 'undefined') window.base_url = new URL('be/', document.baseURI).href;
+// Versi lama env.js mungkin masih memakai alamat dari komputer lain.
+// Login dan API memakai protokol, host, port dan folder aplikasi yang sama.
+var alamatAPI = new URL('be/', window.location.href).href;
+if (typeof base_url === 'undefined' || base_url !== alamatAPI) {
+    window.base_url = alamatAPI;
+}
 var aktif;
 
 // Jika sesi habis saat memakai API, kembali ke formulir masuk.
@@ -19,7 +23,7 @@ $.getJSON(base_url+'auth/status.php', function (hasil) {
         bukaHalaman();
     }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
 }).fail(function (xhr) {
-    $('#pesan').text(xhr.responseJSON?.msg || 'Periksa petunjuk koneksi lokal.');
+    $('#pesan').text(xhr.responseJSON?.msg || 'API tidak merespons. Buka aplikasi melalui server PHP dan periksa '+base_url+'auth/status.php');
 });
 
 $('#akun').on('submit', function (e) {
@@ -32,7 +36,7 @@ $('#akun').on('submit', function (e) {
         type: 'POST', data: isi, contentType: false, processData: false, dataType: 'json',
         success: function () { window.location.reload(); },
         error: function (xhr) {
-            $('#pesan').text(xhr.responseJSON?.msg || 'Periksa koneksi ke server.');
+            $('#pesan').text(xhr.responseJSON?.msg || 'Login gagal. Periksa server PHP dan alamat '+base_url+'auth/login.php');
             $('#masuk').prop('disabled',false);
         }
     });
