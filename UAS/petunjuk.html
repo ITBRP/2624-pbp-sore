@@ -21,23 +21,47 @@
 <li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code data-url="install.php"></code>. Gunakan alamat yang ditampilkan di sini, termasuk port jika ada. Port Apache berbeda dari port MySQL. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
 <li>Buka <a href="index.html">halaman login</a>. Username awal <code>admin</code> dan password awal <code>admin</code> hanya untuk latihan lokal. Jika sebelumnya sudah ada akun admin, pakai sandi lama. Login berbeda dari akun MySQL.</li>
 <li>Pilih <a href="index.html#DEMO">Data master → Kategori Barang</a>. Cari Alat tulis, tambah Elektronik, ubah, lalu cetak daftar sebagai PDF. Hapus hanya data latihan yang kamu tambahkan.</li></ol>
-<h3 id="postman">Uji backend dengan Postman</h3>
-<p>Postman bisa digunakan tanpa membuka halaman login aplikasi. Login di Postman dan di browser berjalan sendiri-sendiri.</p>
-<button id="unduh-postman" type="button" class="btn btn-primary">Unduh koleksi Postman</button>
-<span id="info-postman" role="status"></span>
+<h3 id="postman">Uji API secara manual di Postman</h3>
+<p>Login di browser dan di Postman terpisah. Buka Postman Desktop dan buat sendiri setiap request dengan tombol <b>+</b>. Gunakan URL yang muncul di halaman ini karena port dan folder di gambar bisa berbeda. Klik gambar untuk memperbesar.</p>
+<h4>1. Login tanpa token</h4>
+<p><b>POST</b> <code data-url="be/auth/login.php"></code></p>
 <ol>
-<li>Unduh dari tombol di atas agar alamat API komputer ini langsung terisi. Di Postman Desktop pilih <b>Import</b> dan pilih file JSON yang diunduh.</li>
-<li>Buka koleksi kelas. Pilih <b>01 Login → Send</b>. Username dan password awal sudah terisi. Jika sandi berubah, sesuaikan di Body. Hasil yang benar adalah <b>200</b>. Postman menyimpan <code>data.token</code> otomatis.</li>
-<li>Kirim <b>02 Coba API contoh</b>. Jika muncul <code>status: success</code>, autentikasi berhasil.</li>
-<li>Buka <b>API baca</b> atau <b>API aksi</b>, cari kode kartu, lalu pilih <b>Send</b>. GET sudah berisi contoh parameter. Untuk POST isi Body sesuai kartu. Untuk DELETE isi ID data latihan pada Params. Jalankan satu permintaan yang ingin diuji.</li>
-<li>Jika muncul <b>401</b>, ulangi <b>01 Login</b>. Token berlaku 8 jam. <b>Logout</b> mencabut token Postman. Jika muncul <b>404</b>, cek file API tugas dan alamatnya. Jika alamat proyek berubah, unduh dan impor ulang koleksi.</li>
+<li>Pilih metode <b>POST</b> dan masukkan URL login di atas. Di <b>Authorization</b>, pilih <b>No Auth</b>.</li>
+<li>Buka <b>Body → form-data</b>. Centang kedua baris berikut. Pilih tipe <b>Text</b> untuk keduanya.
+<table class="table table-sm"><thead><tr><th>Key</th><th>Value awal</th></tr></thead><tbody><tr><td><code>username</code></td><td><code>admin</code></td></tr><tr><td><code>password</code></td><td><code>admin</code></td></tr></tbody></table>Jika sudah mengganti sandi, gunakan sandi terbaru.</li>
+<li>Klik <b>Send</b>. Cari <b>200 OK</b> dan pesan <b>Login berhasil</b>. Di panel respons bagian bawah, buka objek <code>data</code> dan salin seluruh nilai <code>token</code> di antara tanda petik. Jangan ikut menyalin tanda petik, koma, atau nama kolom.</li>
 </ol>
-<p>Jangan bagikan token. Samarkan token dan sandi pada bukti uji. Untuk request buatan sendiri di dalam koleksi pilih <b>Authorization → Inherit auth from parent</b>.</p>
+<figure><a href="acuan/postman-login.jpg"><img class="img-fluid rounded" src="acuan/postman-login.jpg" alt="Login POST dengan dua baris form-data dan nilai token yang disorot pada baris 7 respons"></a><figcaption>Nilai yang disorot di baris 7 berasal dari login lokal dan sudah dicabut. Gunakan token hasil login sendiri.</figcaption></figure>
+<h4>2. Periksa token dengan API yang sudah tersedia</h4>
+<p><b>GET</b> <code data-url="be/auth/status.php"></code> · <b>Wajib login</b></p>
+<ol>
+<li>Buka tab baru, pilih <b>GET</b> dan isi URL status di atas. Kosongkan <b>Params</b> dan <b>Body</b>.</li>
+<li>Buka <b>Authorization → Auth Type → Bearer Token</b>. Tempel nilai tadi di kotak <b>Token</b>. Postman menambahkan kata <code>Bearer</code> sendiri. Cukup isi kotak ini sekali per request.</li>
+<li>Klik <b>Send</b>. Pastikan hasilnya <b>200 OK</b>, <code>masuk</code> bernilai <code>true</code> dan <code>username</code> sesuai akunmu.</li>
+</ol>
+<figure><a href="acuan/postman-token.jpg"><img class="img-fluid rounded" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization dan respons 200 OK"></a><figcaption>Postman menutupi token dengan titik. Periksa hasilnya di panel Body bagian bawah.</figcaption></figure>
+<p><b>Latihan</b> · Ubah ke <b>No Auth</b> dan kirim ulang. API harus menolak dengan <b>401</b>. Pilih lagi <b>Bearer Token</b>, tempel token dan pastikan hasilnya kembali <b>200</b>.</p>
+<h4>3. Uji endpoint pada kartu</h4>
+<p><b>GET</b> <code data-url="be/contoh/baca.php"></code> · <b>Wajib login</b>. Coba dahulu URL ini dengan langkah 2. Respons sukses memuat daftar data contoh.</p>
+<ol>
+<li>Buat request baru. Ikuti metode pada kartu. Ambil URL contoh di atas lalu ganti <code>be/contoh/baca.php</code> dengan isi kolom <b>Endpoint</b> pada kartu. Pastikan <code>/be/</code> hanya muncul sekali.</li>
+<li>Untuk setiap API bertanda <b>Wajib login</b>, pilih <b>Authorization → Bearer Token</b> dan tempel token yang sama. Selama masih aktif, kamu cukup login sekali.</li>
+<li>Masukkan parameter URL di <b>Params</b>. Untuk <code>multipart/form-data</code>, gunakan <b>Body → form-data</b>. Pilih <b>Text</b> untuk isian biasa dan <b>File</b> untuk unggahan. Kosongkan bagian yang tertulis “Tidak ada”.</li>
+<li>Klik <b>Send</b>. Bandingkan kode HTTP dan isi JSON dengan kartu. Gunakan data latihan saat mengubah atau menghapus data. Uji juga penolakan sesuai checklist.</li>
+</ol>
+<p><b>POST</b> <code data-url="be/auth/logout.php"></code> · <b>Wajib login</b>. Setelah selesai, kirim dengan Bearer Token tanpa Body. Ulangi GET status dengan token lama untuk memastikan hasilnya <b>401</b>.</p>
+<details><summary><b>Jika pengujian gagal</b></summary><ul>
+<li><b>401 saat login</b> · Periksa nama kolom dan sandi. <b>401 pada API lain</b> · Periksa token di Authorization. Setelah logout atau lewat 8 jam, login kembali dan ganti token pada tiap request.</li>
+<li><b>404</b> · Periksa port, nama folder dan file PHP. Endpoint tugas baru bisa diuji setelah kamu membuatnya.</li>
+<li><b>405</b> · Cocokkan GET atau POST dengan kartu.</li>
+<li><b>409 saat login</b> · Baca pesan respons. Periksa database di env.php dan jalankan <a href="install.php">install.php</a> jika tabel belum lengkap. Data lama tidak perlu dihapus.</li>
+</ul></details>
+<p>Jangan unggah token aktif atau sandi pribadi ke GitHub. Samarkan keduanya pada bukti pengujian.</p>
 <h3>Login di frontend</h3>
 <p>Form mengirim username dan password ke <code data-url="be/auth/login.php"></code>. Template menyimpan token di tab ini. Saat memakai jQuery dengan <code>base_url</code>, template menambahkan header <code>Authorization: Bearer …</code> otomatis. Jika login kedaluwarsa, masuk kembali. Untuk mengakhiri akses gunakan <b>Keluar</b>.</p>
 <h3>Ikuti contoh Kategori Barang</h3>
 <p>Tabel <code>kategori_barang</code> menyimpan id dan nama. Telusuri satu permintaan di Network browser, lalu buka file berikut sesuai urutan tugas. Contoh sudah bekerja dan tidak perlu diubah.</p>
-<ol><li>API baca — <code>be/contoh/baca.php</code> mengirim daftar JSON dari MySQL. Uji melalui <b>02 Coba API contoh</b> di Postman.</li>
+<ol><li>API baca — <code>be/contoh/baca.php</code> mengirim daftar JSON dari MySQL. Ikuti <a href="#postman">latihan GET di Postman</a>.</li>
 <li>Tampilan baca — <code>fe/contoh/baca.html</code> memuat daftar, pencarian dan tabel.</li>
 <li>API aksi — <code>be/contoh/aksi.php</code> memvalidasi POST untuk tambah atau ubah dan DELETE untuk hapus.</li>
 <li>Tampilan aksi — <code>fe/contoh/aksi.html</code> mengirim formulir. Lihat tombol hapus dan cetak pada baris tabel di <code>fe/contoh/baca.html</code>.</li></ol>
@@ -106,23 +130,6 @@ if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
      $('#peta tbody tr').each(function(){$(this).toggle($(this).text().toLowerCase().includes(q));});
  });
 </script><script src="fe/assets/konfigurasi.php"></script><script>
-document.getElementById('unduh-postman').onclick = async function () {
-    const info = document.getElementById('info-postman');
-    try {
-        const hasil = await fetch('postman.json', {cache:'no-store'});
-        if (!hasil.ok) throw new Error();
-        const koleksi = await hasil.json();
-        koleksi.variable[0].value = base_url.replace(/\/$/, '');
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(koleksi, null, 2)], {type:'application/json'}));
-        link.download = 'UAS-SR.postman_collection.json';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-        info.textContent = 'Impor file JSON ini di Postman Desktop.';
-    } catch {
-        info.textContent = 'Buka petunjuk.html melalui Apache dan periksa postman.json.';
-    }
-};
 document.querySelectorAll('[data-url]').forEach(function (el) {
     if (!['http:', 'https:'].includes(location.protocol)) {
         el.textContent = 'Buka petunjuk.html melalui server PHP lokal';

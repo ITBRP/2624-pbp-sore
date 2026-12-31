@@ -11,9 +11,16 @@
 4. Buka `UAS/install.php` sekali, termasuk untuk proyek lama. Installer menambahkan tabel token tanpa menghapus data. Gunakan akun latihan awal `admin` / `admin` atau sandi yang sudah diubah.
 5. Buka **Data master → Kategori Barang**. Cari Alat tulis, tambah Elektronik, ubah, cetak PDF dan hapus data latihanmu. Gunakan alamat server yang sama selama latihan.
 
-## Uji API tanpa menyalin token
+## Login manual di Postman
 
-Buka `UAS/petunjuk.html#postman` melalui Apache. Klik **Unduh koleksi Postman** dan impor hasil unduhan. Kirim **01 Login** lalu **02 Coba API contoh**. Cari kode kartu dan uji permintaannya. Untuk HTTP 401 ulangi login. Jangan membagikan token atau sandi.
+Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap sesuai komputer kamu. Buat request sendiri di setiap tab Postman.
+
+1. **POST `be/auth/login.php` · tanpa token**. Pilih **No Auth**. Di **Body → form-data**, buat dua baris Text untuk `username` dan `password`. Nilai awal keduanya `admin`. Klik **Send** dan salin nilai `data.token` tanpa tanda petik. [Lihat gambar login](acuan/postman-login.jpg).
+2. **GET `be/auth/status.php` · wajib login**. Di tab baru, pilih **Authorization → Bearer Token**. Tempel nilai tadi ke **Token** tanpa mengetik kata Bearer. Klik **Send**. Pastikan HTTP 200 dan `masuk` bernilai `true`. [Lihat gambar Authorization](acuan/postman-token.jpg).
+3. **API tugas · wajib login**. Buat request baru sesuai metode dan endpoint di Issue. Pasang Bearer Token pada setiap request. Isi Params dan Body sesuai kartu, lalu cocokkan hasilnya. Coba **No Auth** untuk menguji penolakan HTTP 401.
+4. **POST `be/auth/logout.php` · wajib login**. Kirim dengan token tanpa Body. Token yang sudah dipakai logout atau berumur 8 jam harus diganti dengan hasil login baru.
+
+Token pada gambar sudah dicabut. Gunakan token sendiri dan rahasiakan selama pengujian.
 
 Di API pribadi gunakan `../../assets/cek-token.php` untuk memperoleh `$pengguna_id`. Frontend mengirim token otomatis pada permintaan jQuery ke `base_url`. Konfigurasi standar tidak perlu diedit. Khusus dua server lokal berbeda, isi `uasBackend` di salinan `env.js` dengan URL lengkap folder API berakhiran `/be/`. Frontend dan backend sama-sama menggunakan Apache dan PHP.
 
