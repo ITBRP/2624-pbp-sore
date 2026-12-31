@@ -5,9 +5,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['status'=>'error','msg'=>'Gunakan POST.']);
     exit();
 }
-if (!$ada) {
+if (!$ada || !$koneksi->query('SELECT id FROM kategori_barang LIMIT 1')) {
     http_response_code(409);
-    echo json_encode(['status'=>'error','msg'=>'Selesaikan instalasi dahulu.']);
+    echo json_encode(['status'=>'error','msg'=>'Ikuti petunjuk konfigurasi lalu buka install.php terlebih dahulu.']);
     exit();
 }
 // Parameter dikirim terpisah dari teks query.

@@ -5,25 +5,25 @@
 
 ## Mulai dari sini
 
-1. Pastikan pekerjaan lokal aman. Dari repo kelas jalankan `git fetch origin`, `git switch UAS` lalu `git pull --ff-only origin UAS`. Untuk salinan baru di htdocs gunakan `git clone -b UAS https://github.com/ITBRP/2624-pbp-sore.git`.
+1. Pastikan pekerjaan lokal aman. Dari repo kelas jalankan `git fetch origin`, `git switch master` lalu `git pull --ff-only origin master`. Untuk salinan baru di htdocs gunakan `git clone -b master https://github.com/ITBRP/2624-pbp-sore.git`.
 2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.1+, mysqli dan mbstring. Di [phpMyAdmin](http://localhost/phpmyadmin/) buat **database kosong** `uas_pbp26_sr` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
-3. Buka [aplikasi lokal](http://localhost/2624-pbp-sore/UAS/) dan sesuaikan nama folder maupun port. Isi koneksi MySQL dan akun latihan, lalu klik **Buat tabel dan akun**. Login dengan akun petugas. Aplikasi ini untuk localhost.
-4. Coba **Catatan petugas** di beranda. Tambah, baca, ubah dan hapus catatan. Klik **Cetak / Simpan PDF** dan pilih **Simpan sebagai PDF**. Contoh ini memakai tabel latihan terpisah.
-5. Buka [Petunjuk UAS di localhost](http://localhost/2624-pbp-sore/UAS/baca-petunjuk.html) atau klik **Petunjuk** di aplikasi untuk melihat peta Issue, acuan UI, cara kerja Git, Postman dan penyelesaian masalah.
+3. Baca [petunjuk konfigurasi di localhost](http://localhost/2624-pbp-sore/UAS/petunjuk.html). Salin `be/assets/env-contoh.php` menjadi `be/assets/env.php`, isi koneksi MySQL lokal dan sesuaikan nama database. Biarkan `fe/assets/env.js` memakai `be/` untuk struktur bawaan.
+4. Buka [install.php](http://localhost/2624-pbp-sore/UAS/install.php) sekali untuk memasang tabel, data contoh dan akun latihan. Masuk ke [aplikasi](http://localhost/2624-pbp-sore/UAS/) memakai `admin` / `admin`. Sandi admin yang sudah ada tetap berlaku. Hanya untuk localhost.
+5. Buka **Data master → Kategori Barang**. Cari Alat tulis, tambah Elektronik, ubah, cetak PDF dan hapus data latihanmu. Sesuaikan semua URL dengan nama folder repo dan port Apache lokal.
 
 ## Struktur dan cara kerja
 
-- `be/assets/env.php` dibuat saat instalasi. Jika izin tulis terbatas, salin `env-contoh.php` di folder yang sama menjadi `env.php` lalu sesuaikan. Jangan commit berkas lokal ini.
+- Jangan commit `be/assets/env.php`. Gunakan data latihan untuk screenshot.
 - `fe/assets/env.js` menyimpan alamat API relatif dan contoh menu. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
-- `be/contoh/catatan.php` dan `fe/contoh/` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
+- `be/contoh/baca.php`, `be/contoh/aksi.php`, `fe/contoh/baca.html` dan `fe/contoh/aksi.html` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
 - Selama M1, uji API dengan sesi login. HTTP 501 berarti file tugas belum diimplementasikan. Akses langsung fitur dari peta tugas tetap tersedia.
 - Saat M2, hapus komentar `<!-- MENU NONAKTIF -->` di baris pertama file baca milikmu. Muat ulang agar menu muncul. Cukup edit file yang ditunjuk Issue.
-- Setiap minggu buat satu branch dari UAS terbaru sesuai nama di Issue. Buat satu PR ke **UAS** dengan kode, nomor Issue dan bukti uji. Hindari data pribadi, sandi, cookie dan env lokal. Setelah review dan merge, dosen menutup Issue.
+- Setiap minggu buat satu branch dari master terbaru sesuai nama di Issue. Buat satu PR ke **master** dengan kode, nomor Issue dan bukti uji. Hindari data pribadi, sandi, cookie dan env lokal. Setelah review dan merge, dosen menutup Issue.
 - Setiap kartu bernilai 25% dari paket individu. Sertakan bukti hasil normal, kasus batas atau gagal, dan perbandingan dengan sumber data. M5 untuk integrasi serta revisi.
 
 ### Urutan demonstrasi per minggu
 
-Instalasi, data awal, login, logout, navigasi, dan contoh API sudah tersedia di branch UAS. Setelah login, buka **Cek API minggu 1** di beranda. Jalankan pemeriksaan pada salinan kelas yang sudah memuat PR mahasiswa. Tampilan ini membaca API lokal, bukan nilai mahasiswa.
+Instalasi, data awal, login, logout, navigasi, dan contoh API sudah tersedia di branch master. Setelah login, buka **Cek API minggu 1** di beranda. Jalankan pemeriksaan pada salinan kelas yang sudah memuat PR mahasiswa. Tampilan ini membaca API lokal, bukan nilai mahasiswa.
 
 | Minggu | Hasil yang bisa diperiksa |
 |---|---|

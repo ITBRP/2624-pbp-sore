@@ -1,7 +1,5 @@
 // Semua alamat dihitung dari index.html di folder UAS.
 // base_url dan menuTetap diatur di env.js.
-var instalasi = false;
-var tokenSetup = '';
 var aktif;
 
 // Jika sesi habis saat memakai API, kembali ke formulir masuk.
@@ -12,51 +10,25 @@ $(document).ajaxError(function (event, xhr) {
 });
 
 $.getJSON(base_url+'auth/status.php', function (hasil) {
-    tokenSetup = hasil.setup;
-    if (hasil.masuk) {
-        $('#aplikasi, #keluar').prop('hidden', false);
-        $('#nama').text(hasil.username);
-        if (hasil.perbarui) {
-            $('#kabar').prop('hidden',false).addClass('alert alert-warning').text('Versi lama terdeteksi. ');
-            $('<button class="btn btn-sm btn-primary">Tambahkan tabel demo</button>').appendTo('#kabar').on('click', function () {
-                $.post(base_url+'auth/instal.php',{setup:tokenSetup,perbarui:'1'})
-                .done(function () { window.location.reload(); })
-                .fail(function (xhr) { $('#kabar').text(xhr.responseJSON?.msg || 'Periksa koneksi.'); });
-            });
-            return;
-        }
-        $.getJSON(base_url+'auth/menu.php', function (res) {
-            buatMenu(res.data);
-            bukaHalaman();
-        }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
-        return;
-    }
-    instalasi = !hasil.siap;
-    $('#gerbang').prop('hidden', false);
-    $('#keterangan').text('Gunakan akun petugas yang dibuat di komputer ini.');
-    $('#database-lokal').prop('disabled',true);
-    if (instalasi) {
-        $('#judul-login').text('Siapkan aplikasi');
-        $('#keterangan').text('Buat database kosong dahulu. Aplikasi akan menyiapkan tabel dan data contoh.');
-        $('#database-lokal').prop('hidden',false).prop('disabled',hasil.tersimpan);
-        for (let key of ['database','host','port','pengguna']) $('#'+key).val(hasil[key]);
-        if (hasil.tersimpan) $('#env-info').text('Koneksi mengikuti be/assets/env.php. Edit file lokal tersebut jika perlu.');
-        $('#password').attr({'autocomplete':'new-password','placeholder':'Minimal 8 karakter'});
-        $('#masuk').text('Buat tabel dan akun').prop('disabled', !hasil.lokal);
-        if (!hasil.lokal) $('#pesan').text('Buka dari localhost untuk instalasi pertama.');
-    }
+    if (!hasil.masuk) return;
+    $('#gerbang').prop('hidden', true);
+    $('#aplikasi, #keluar').prop('hidden', false);
+    $('#nama').text(hasil.username);
+    $.getJSON(base_url+'auth/menu.php', function (res) {
+        buatMenu(res.data);
+        bukaHalaman();
+    }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
 }).fail(function (xhr) {
-    $('#kabar').prop('hidden',false).addClass('alert alert-danger').text((xhr.responseJSON?.msg || 'Gunakan localhost melalui XAMPP.')+' Periksa be/assets/env.php dan petunjuk UAS.');
+    $('#pesan').text(xhr.responseJSON?.msg || 'Periksa petunjuk koneksi lokal.');
 });
 
 $('#akun').on('submit', function (e) {
     e.preventDefault();
     let isi = new FormData(this);
-    isi.append('setup',tokenSetup);
     $('#masuk').prop('disabled',true);
     $('#pesan').text('');
     $.ajax({
-        url: base_url+'auth/'+(instalasi ? 'instal.php' : 'login.php'),
+        url: base_url+'auth/login.php',
         type: 'POST', data: isi, contentType: false, processData: false, dataType: 'json',
         success: function () { window.location.reload(); },
         error: function (xhr) {
@@ -107,7 +79,7 @@ function bukaHalaman() {
     $('#menu a[href="#'+(aktif ? aktif.kode[0] : 'beranda')+'"]').addClass('active');
     $('#baca,#aksi').empty();
     if (!aktif) {
-        $.getJSON(base_url+'contoh/baca.php',function (res) {
+        $.getJSON(base_url+'ringkasan.php',function (res) {
             $('#koneksi').text('MySQL terhubung');
             $('#angka').empty();
             $.each(res.data,function (i,row) {
@@ -121,7 +93,7 @@ function bukaHalaman() {
     $('#judul-baca').text(aktif.baca);
     $('#judul-aksi').text(aktif.aksi);
     if (menuTetap.includes(aktif)) {
-        $('#urutan').text('Contoh CRUD dan cetak PDF · Data latihan terpisah dari transaksi kelas.');
+        $('#urutan').text('Kelola kategori barang dan cetak daftar kategori barang untuk Inventaris dan Penjualan.');
         $('#acuan').prop('hidden',true);
     } else {
         $('#acuan').prop('hidden',false);

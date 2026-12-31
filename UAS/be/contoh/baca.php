@@ -1,23 +1,21 @@
 <?php
-// Contoh API GET yang benar-benar dipakai beranda. File tugas berada satu tingkat lebih dalam.
-require_once __DIR__ . '/../assets/cek-sesi.php';
+// M1. Ambil daftar dan saring berdasarkan nama.
+require_once __DIR__.'/../assets/cek-sesi.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['status'=>'error','msg'=>'Gunakan GET.']);
     exit();
 }
-// UNION ALL menggabungkan hasil hitung menjadi satu daftar.
-$q = "
-    SELECT 'Barang' AS nama, COUNT(*) AS jumlah FROM barang
-    UNION ALL
-    SELECT 'Pemasok' AS nama, COUNT(*) AS jumlah FROM pemasok
-    UNION ALL
-    SELECT 'Penerimaan' AS nama, COUNT(*) AS jumlah FROM penerimaan
-";
-$result = $koneksi->query($q);
-if (!$result) {
-    http_response_code(500);
-    echo json_encode(['status'=>'error','msg'=>'Periksa tabel aplikasi.']);
+$q = $_GET['q'] ?? '';
+if (!is_string($q) || mb_strlen($q)>80) {
+    http_response_code(400);
+    echo json_encode(['status'=>'error','msg'=>'Pencarian maksimal 80 karakter.']);
     exit();
 }
-echo json_encode(['status'=>'success','msg'=>'Data awal','data'=>$result->fetch_all(MYSQLI_ASSOC)]);
+$stmt = $koneksi->prepare('SELECT id, nama FROM kategori_barang WHERE nama LIKE ? ORDER BY id DESC');
+if (!$stmt || !$stmt->execute(['%'.trim($q).'%'])) {
+    http_response_code(500);
+    echo json_encode(['status'=>'error','msg'=>'Periksa instalasi tabel kategori_barang.']);
+    exit();
+}
+echo json_encode(['status'=>'success','msg'=>'Kategori Barang','data'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);

@@ -12,36 +12,19 @@
     <!-- Bagian ini dipakai bersama oleh semua halaman. -->
     <header><div class="bar">
         <a class="brand" href="#beranda"><span>SR</span> Inventaris dan Penjualan</a>
-        <div class="d-flex align-items-center gap-3"><a href="baca-petunjuk.html" class="help">Petunjuk</a>
+        <div class="d-flex align-items-center gap-3"><a href="petunjuk.html" class="help">Petunjuk</a>
             <span id="nama"></span><button id="keluar" class="btn btn-sm btn-outline-light" hidden>Keluar</button>
         </div>
     </div></header>
     <div id="kabar" role="alert" class="container mt-3" hidden></div>
-    <main id="gerbang" hidden>
+    <main id="gerbang">
         <div class="intro"><small>PBP 2026 &nbsp; / &nbsp; Sore</small>
             <h1>Inventaris dan Penjualan</h1><p>Pantau stok, catat barang masuk dan penjualan, lalu periksa omzet.</p>
             <div class="d-flex gap-2 flex-wrap"><span class="pill">Barang</span><span class="pill">Pemasok</span><span class="pill">Penerimaan</span><span class="pill">Penjualan</span><span class="pill">Stok</span><span class="pill">Laporan</span></div>
         </div>
         <section class="panel">
-            <h2 id="judul-login">Masuk</h2><p id="keterangan"></p>
+            <h2 id="judul-login">Masuk</h2><p id="keterangan">Masuk ke akun petugas Inventaris dan Penjualan.</p>
             <form id="akun" novalidate>
-                <fieldset id="database-lokal" hidden>
-                    <legend class="fs-6 fw-bold">1. Koneksi MySQL lokal</legend>
-                    <label for="database">Database kosong di phpMyAdmin</label>
-                    <input id="database" class="form-control mb-2" name="database" autocomplete="off">
-                    <div class="row g-2 mb-2">
-                        <div class="col-8"><label for="host">Host</label>
-                            <select id="host" class="form-select" name="host"><option>127.0.0.1</option><option>localhost</option></select></div>
-                        <div class="col-4"><label for="port">Port</label>
-                            <input class="form-control" name="port" id="port" inputmode="numeric"></div>
-                    </div>
-                    <label for="pengguna">Pengguna MySQL</label>
-                    <input id="pengguna" class="form-control mb-2" name="pengguna" autocomplete="off">
-                    <label for="sandi_db">Password MySQL</label>
-                    <input type="password" class="form-control" id="sandi_db" name="sandi_db" autocomplete="off" placeholder="Kosong jika XAMPP standar">
-                    <p class="mt-2 small" id="env-info">Pengaturan ini disimpan di be/assets/env.php di komputer ini.</p>
-                    <hr><h3>2. Akun petugas aplikasi</h3>
-                </fieldset>
                 <label for="username">Username</label>
                 <input class="form-control mb-3" id="username" name="username" autocomplete="username">
                 <label for="password">Password</label>
@@ -49,6 +32,7 @@
                 <div id="pesan" class="text-danger mb-3" role="alert"></div>
                 <button id="masuk" class="btn btn-primary w-100">Masuk</button>
             </form>
+            <p class="mt-3 mb-0 small">Pertama kali menggunakan aplikasi? <a href="petunjuk.html">Buka petunjuk konfigurasi</a></p>
         </section>
     </main>
     <div id="aplikasi" hidden>
@@ -60,15 +44,17 @@
             <main id="isi">
                 <section id="beranda">
                     <small>Sore &nbsp; / &nbsp; SEMESTER 2026</small>
-                    <h1>Ruang kerja petugas</h1>
-                    <p>Buka <a href="#DEMO">Catatan petugas</a> untuk mencoba CRUD dan cetak PDF. Lihat <a href="baca-petunjuk.html#peta">peta tugas</a> untuk membuka fitur yang belum muncul di menu.</p>
+                    <h1>Dashboard Inventaris dan Penjualan</h1>
+                    <p><a class="btn btn-primary" href="#DEMO">Kelola Kategori Barang</a> <a class="btn btn-outline-secondary" href="petunjuk.html#peta">Peta tugas</a></p>
                     <div class="panel mb-4">
                         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                            <h2>Data awal</h2><span id="koneksi" class="badge text-bg-light">Memeriksa koneksi</span>
+                            <h2>Ringkasan Inventaris dan Penjualan</h2><span id="koneksi" class="badge text-bg-light">Memeriksa koneksi</span>
                         </div>
                         <div id="angka" class="row g-3 mt-1"></div>
                     </div>
-                    <section class="panel mb-4" aria-label="Pemeriksaan minggu pertama">
+                    <div id="fitur" class="mb-4"></div>
+                    <details class="panel mb-4"><summary>Pengujian API mahasiswa</summary>
+                    <section class="mt-3" aria-label="Pemeriksaan minggu pertama">
                         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
                             <h2 class="mb-0">Progres minggu 1</h2>
                             <button type="button" id="cek-m1" class="btn btn-primary btn-sm">Cek API minggu 1</button>
@@ -91,7 +77,7 @@
                             </details>
                         </div>
                     </section>
-                    <div id="fitur"></div>
+                    </details>
                 </section>
                 <section id="modul" hidden>
                     <a href="#beranda">← Beranda</a>
