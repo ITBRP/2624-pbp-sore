@@ -1,5 +1,5 @@
 <?php
-// M3. Gunakan POST untuk tambah atau ubah dan DELETE untuk hapus.
+// API aksi. Gunakan POST untuk tambah atau ubah dan DELETE untuk hapus.
 require_once __DIR__.'/../assets/cek-sesi.php';
 function gagal($kode, $pesan) {
     http_response_code($kode);

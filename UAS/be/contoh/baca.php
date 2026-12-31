@@ -1,5 +1,5 @@
 <?php
-// M1. Ambil daftar dan saring berdasarkan nama.
+// API baca. Ambil daftar dan saring berdasarkan nama.
 require_once __DIR__.'/../assets/cek-sesi.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);

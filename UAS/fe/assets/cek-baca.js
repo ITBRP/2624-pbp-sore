@@ -1,9 +1,9 @@
 // Pemeriksaan ini hanya mengirim GET ke API baca. Tidak ada data yang disimpan atau dihapus.
-$('#cek-m1').on('click', function () {
+$('#cek-baca').on('click', function () {
     let tombol = $(this);
     tombol.prop('disabled', true).text('Memeriksa…');
-    $('#hasil-m1').prop('hidden', false);
-    $('#baris-m1').empty();
+    $('#hasil-baca').prop('hidden', false);
+    $('#baris-baca').empty();
     let tersedia = [];
     let selesai = 0;
     let sesuai = 0;
@@ -12,11 +12,11 @@ $('#cek-m1').on('click', function () {
     let periksa = 0;
 
     function tampilkanRingkasan() {
-        $('#jumlah-m1').text(selesai + ' dari ' + daftarModul.length + ' API diperiksa');
-        $('#sesuai-m1').text(sesuai);
-        $('#kosong-m1').text(kosong);
-        $('#belum-m1').text(belum);
-        $('#periksa-m1').text(periksa);
+        $('#jumlah-baca').text(selesai + ' dari ' + daftarModul.length + ' API diperiksa');
+        $('#sesuai-baca').text(sesuai);
+        $('#kosong-baca').text(kosong);
+        $('#belum-baca').text(belum);
+        $('#periksa-baca').text(periksa);
     }
 
     // Jalankan satu per satu sesuai urutan fitur supaya mudah dilacak di Network.
@@ -28,7 +28,7 @@ $('#cek-m1').on('click', function () {
         }
         let item = daftarModul[selesai];
         if (!tersedia.includes(item.path)) {
-            let baris = $('<tr>').appendTo('#baris-m1');
+            let baris = $('<tr>').appendTo('#baris-baca');
             $('<td>').text(item.kode[0]).appendTo(baris);
             $('<td>').text(item.baca).appendTo(baris);
             $('<td>').text('Belum dikerjakan · Buat UAS/be/' + item.path + '/baca.php').appendTo(baris);
@@ -38,7 +38,7 @@ $('#cek-m1').on('click', function () {
             return;
         }
         let url = base_url + item.path + '/baca.php' + item.parameter;
-        let baris = $('<tr>').appendTo('#baris-m1');
+        let baris = $('<tr>').appendTo('#baris-baca');
         let tujuan = $('<a>').attr({href:url, target:'_blank', rel:'noopener'}).text(item.kode[0]);
         $('<td>').append(tujuan).appendTo(baris);
         $('<td>').text(item.baca).appendTo(baris);
@@ -85,7 +85,7 @@ $('#cek-m1').on('click', function () {
         tersedia = res.api;
         lanjut();
     }).fail(function () {
-        $('#jumlah-m1').text('Daftar API gagal dimuat. Coba lagi.');
+        $('#jumlah-baca').text('Daftar API gagal dimuat. Coba lagi.');
         tombol.prop('disabled', false).text('Periksa ulang');
     });
 });

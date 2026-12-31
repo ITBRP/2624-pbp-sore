@@ -96,7 +96,7 @@ function bukaHalaman() {
         return;
     }
     $('#judul').text(aktif.nama);
-    $('#urutan').text('Minggu 1–4 · '+aktif.kode.join(' → '));
+    $('#urutan').text('Tugas fitur · '+aktif.kode.join(' → '));
     $('#judul-baca').text(aktif.baca);
     $('#judul-aksi').text(aktif.aksi);
     if (menuTetap.includes(aktif)) {
@@ -114,8 +114,8 @@ function muatBagian(bagian) {
     let path = 'fe/'+item.path+'/'+bagian+'.html';
     // Fitur mahasiswa dibuat bertahap. Contoh kelas selalu tersedia.
     if (!menuTetap.includes(item) && !halamanFitur[bagian].includes(item.path)) {
-        let minggu = bagian === 'baca' ? 2 : 4;
-        $('#' + bagian).text('Minggu ' + minggu + ' · ' + item.kode[minggu-1] +
+        let kode = item.kode[bagian === 'baca' ? 1 : 3];
+        $('#' + bagian).text(kode +
             ' · Buat UAS/' + path + ' lalu muat ulang halaman.');
         return;
     }
@@ -129,7 +129,7 @@ function muatBagian(bagian) {
 $(window).on('hashchange',bukaHalaman);
 $(window).on('pageshow',function(e){if(e.originalEvent.persisted)window.location.reload();});
 
-// Pakai fungsi ini pada M4. Hanya salinan area laporan yang dibawa ke dialog cetak.
+// Pakai fungsi ini untuk cetak PDF. Hanya salinan area laporan yang dibawa ke dialog cetak.
 function cetakPDF(selector) {
     let laporan = $(selector).first().clone();
     if (!laporan.length) return;
