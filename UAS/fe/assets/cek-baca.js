@@ -1,3 +1,7 @@
+function tampilkanJSON(data) {
+    $('#isi-json').text(JSON.stringify(data, null, 2));
+    document.getElementById('detail-json').showModal();
+}
 // Pemeriksaan ini hanya mengirim GET ke API baca. Tidak ada data yang disimpan atau dihapus.
 $('#cek-baca').on('click', function () {
     let tombol = $(this);
@@ -39,7 +43,12 @@ $('#cek-baca').on('click', function () {
         }
         let url = base_url + item.path + '/baca.php' + item.parameter;
         let baris = $('<tr>').appendTo('#baris-baca');
-        let tujuan = $('<a>').attr({href:url, target:'_blank', rel:'noopener'}).text(item.kode[0]);
+        let tujuan = $('<button type="button" class="btn btn-link p-0">').text(item.kode[0]);
+        tujuan.on('click', function () {
+            $.getJSON(url).done(tampilkanJSON).fail(function (xhr) {
+                tampilkanJSON(xhr.responseJSON || {msg:'Periksa API.'});
+            });
+        });
         $('<td>').append(tujuan).appendTo(baris);
         $('<td>').text(item.baca).appendTo(baris);
         let hasil = $('<td>').text('Menunggu…').appendTo(baris);

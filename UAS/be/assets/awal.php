@@ -1,21 +1,34 @@
 <?php
-// Setiap aplikasi memakai session terpisah, meskipun ketiga kelas dibuka di server yang sama.
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
-// Latihan dengan akun contoh hanya untuk server lokal.
 require_once __DIR__.'/lokal.php';
-if (!aksesLokal()) {
-    http_response_code(403);
-    echo json_encode(['status'=>'error','msg'=>'Buka aplikasi di komputer yang menjalankan server PHP. Untuk Docker, lihat petunjuk konfigurasi gateway.']);
-    exit();
+function galatApi($kode, $pesan) {
+    http_response_code($kode);
+    echo json_encode(['status'=>'error', 'msg'=>$pesan]);
+    exit;
 }
+if (!aksesLokal()) galatApi(403, 'Gunakan server lokal untuk latihan ini.');
 
-// Gunakan path dari browser agar cookie juga cocok untuk folder dengan spasi.
-$path = explode('?', $_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'], 2)[0];
-$posisi = strrpos($path, '/be/');
-$folder = $posisi === false ? '/' : substr($path, 0, $posisi + 1);
-$folder = str_replace([';', ',',' '], ['%3B', '%2C', '%20'], $folder);
-session_name('pbp' . substr(sha1($folder), 0, 12));
-session_set_cookie_params(['path' => $folder, 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
+// Izinkan frontend XAMPP pada port lokal lain. Postman tidak perlu Origin.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin !== '') {
+    $skema = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    $sendiri = $skema.'://'.$_SERVER['HTTP_HOST'];
+    $alamat = parse_url($origin);
+    $host = $alamat['host'] ?? '';
+    $port = isset($alamat['port']) ? ':'.$alamat['port'] : '';
+    $lokal = in_array($host, ['localhost','127.0.0.1','[::1]'], true)
+        && in_array($origin, ['http://'.$host.$port, 'https://'.$host.$port], true);
+    if ($origin !== $sendiri && !$lokal && $origin !== getenv('UAS_FE_ORIGIN')) {
+        galatApi(403, 'Alamat frontend tidak diizinkan.');
+    }
+    header('Vary: Origin');
+    header('Access-Control-Allow-Origin: '.$origin);
+    header('Access-Control-Allow-Headers: Authorization, Content-Type, X-Requested-With');
+    header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
+}
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 require __DIR__.'/database.php';

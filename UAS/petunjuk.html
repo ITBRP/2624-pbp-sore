@@ -5,7 +5,7 @@
 <body><header><div class="bar"><a class="brand" href="index.html"><span>SR</span>Inventaris dan Penjualan</a><a href="https://github.com/ITBRP/2624-pbp-sore/issues" class="help">Issues kelas ↗</a></div></header><main>
 <small>PEMROGRAMAN BERBASIS PLATFORM · SORE</small><h1>Petunjuk UAS</h1>
 <p>Setiap mahasiswa mengerjakan satu fitur dalam empat Issue. Database, login, navigasi dan tampilan dasar sudah disediakan. Keempat tugas boleh diselesaikan dalam satu hari.</p>
-<div class="top mt-3"><a class="btn btn-primary" href="index.html">Buka aplikasi</a><a class="btn btn-outline-secondary" href="#peta">Cari tugas saya</a><a class="btn btn-outline-secondary" href="#ui">Panduan UI dan API</a></div>
+<div class="top mt-3"><a class="btn btn-primary" href="index.html">Buka aplikasi</a><a class="btn btn-outline-secondary" href="#peta">Cari tugas saya</a><a class="btn btn-outline-secondary" href="#postman">Uji di Postman</a><a class="btn btn-outline-secondary" href="#ui">Panduan UI dan API</a></div>
 <section class="panel"><h2>1. Siapkan proyek lokal</h2><ol>
 <li>Buka <a href="https://github.com/ITBRP/2624-pbp-sore">repo kelas</a>. Gunakan branch awal <code>master</code>.</li>
 <li>Letakkan repo di <code>C:\xampp\htdocs\2624-pbp-sore</code>. Jalankan Apache dan MySQL. Gunakan PHP 8.0 atau lebih baru. Bootstrap dan jQuery ada di folder assets. Tidak perlu menjalankan npm atau Composer.</li>
@@ -14,25 +14,30 @@
 </ol></section>
 <section class="panel"><h2>2. Konfigurasi lokal dan login</h2>
 <p>Gunakan server lokal dengan PHP 8.0 atau lebih baru, mysqli dengan mysqlnd dan mbstring. Gunakan database khusus <b>Inventaris dan Penjualan</b> yang dibuat di langkah 1.</p>
-<ol><li><b>XAMPP standar</b> langsung memakai konfigurasi berikut. Jika berbeda, buka <code>UAS/be/assets/</code>. Salin <code>env-contoh.php</code> menjadi <code>env.php</code> di folder yang sama. Edit hasil salinan. Sesuaikan kelima nilai dengan MySQL lokal. Contoh untuk XAMPP standar:</li></ol>
-<pre class="bg-light p-3 rounded">&lt;?php
-$db_host = '127.0.0.1';
-$db_port = 3306;
-$db_user = 'root';
-$db_password = '';
-$db_name = 'uas_pbp26_sr';</pre>
-<p>Jika sudah ada <code>env.php</code>, pengaturannya tetap dipakai. Port Apache dan port MySQL berbeda. Jangan simpan kredensial di JavaScript atau di Git.</p>
-<details class="mb-3"><summary>Konfigurasi Docker dan Herd</summary>
-<p><b>PHP di komputer, MySQL di Docker.</b> Gunakan <code>127.0.0.1</code> dan port yang dipublikasikan Docker. Contoh pemetaan <code>127.0.0.1:952:3306</code> memakai <code>$db_port = 952;</code>. Isi pengguna dan sandi database milikmu di <code>be/assets/env.php</code>.</p>
-<p><b>PHP dan MySQL di container terpisah.</b> Gunakan nama layanan database, misalnya <code>db</code>, dan port internal <code>3306</code>. Variabel container PHP <code>UAS_DB_HOST</code>, <code>UAS_DB_PORT</code>, <code>UAS_DB_USER</code>, <code>UAS_DB_PASSWORD</code> dan <code>UAS_DB_NAME</code> mengesampingkan nilai file jika diisi.</p>
-<p>Publikasikan web hanya ke loopback, misalnya <code>127.0.0.1:8080:80</code>. Jika PHP melihat koneksi dari gateway Docker, isi <code>UAS_DOCKER_GATEWAY</code> di container PHP dengan satu alamat IP gateway tersebut. Jangan membuka aplikasi latihan ke jaringan publik.</p></details>
-<ol start="2"><li>Alamat API lengkap mengikuti browser secara otomatis, termasuk HTTPS, port dan nama folder. Tidak perlu mengedit <code>fe/assets/env.js</code>. Contoh alamat saat ini <code data-url="be/"></code>. Jika salinan lama masih memakai alamat lain, aplikasi mengutamakan folder <code>be/</code> di proyek ini.</li>
+<ol>
+<li><b>Frontend</b> · Di folder <code>UAS/fe/assets</code>, salin <code>env-contoh.js</code> menjadi <code>env.js</code>. Cukup salin, tidak perlu mengedit kode. Alamat API mengikuti URL, port Apache dan nama folder. Alamat saat ini <code data-url="be/"></code>.</li>
+<li><b>Backend</b> · Di folder <code>UAS/be/assets</code>, salin <code>env-contoh.php</code> menjadi <code>env.php</code>. XAMPP standar memakai root, sandi kosong dan port MySQL 3306. Sesuaikan hanya jika koneksi atau nama database berbeda. Jangan timpa konfigurasi lokal yang sudah berfungsi.</li>
+<li><b>Sudah pernah memasang proyek?</b> Tetap jalankan langkah instalasi di bawah sekali untuk menambahkan tabel <code>token_api</code>. Gunakan database yang sama. Data dan sandi lama tetap tersimpan.</li>
 <li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code data-url="install.php"></code>. Gunakan alamat yang ditampilkan di sini, termasuk port jika ada. Port Apache berbeda dari port MySQL. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
 <li>Buka <a href="index.html">halaman login</a>. Username awal <code>admin</code> dan password awal <code>admin</code> hanya untuk latihan lokal. Jika sebelumnya sudah ada akun admin, pakai sandi lama. Login berbeda dari akun MySQL.</li>
 <li>Pilih <a href="index.html#DEMO">Data master → Kategori Barang</a>. Cari Alat tulis, tambah Elektronik, ubah, lalu cetak daftar sebagai PDF. Hapus hanya data latihan yang kamu tambahkan.</li></ol>
+<h3 id="postman">Uji backend dengan Postman</h3>
+<p>Postman bisa digunakan tanpa membuka halaman login aplikasi. Login di Postman dan di browser berjalan sendiri-sendiri.</p>
+<button id="unduh-postman" type="button" class="btn btn-primary">Unduh koleksi Postman</button>
+<span id="info-postman" role="status"></span>
+<ol>
+<li>Unduh dari tombol di atas agar alamat API komputer ini langsung terisi. Di Postman Desktop pilih <b>Import</b> dan pilih file JSON yang diunduh.</li>
+<li>Buka koleksi kelas. Pilih <b>01 Login → Send</b>. Username dan password awal sudah terisi. Jika sandi berubah, sesuaikan di Body. Hasil yang benar adalah <b>200</b>. Postman menyimpan <code>data.token</code> otomatis.</li>
+<li>Kirim <b>02 Coba API contoh</b>. Jika muncul <code>status: success</code>, autentikasi berhasil.</li>
+<li>Buka <b>API baca</b> atau <b>API aksi</b>, cari kode kartu, lalu pilih <b>Send</b>. GET sudah berisi contoh parameter. Untuk POST isi Body sesuai kartu. Untuk DELETE isi ID data latihan pada Params. Jalankan satu permintaan yang ingin diuji.</li>
+<li>Jika muncul <b>401</b>, ulangi <b>01 Login</b>. Token berlaku 8 jam. <b>Logout</b> mencabut token Postman. Jika muncul <b>404</b>, cek file API tugas dan alamatnya. Jika alamat proyek berubah, unduh dan impor ulang koleksi.</li>
+</ol>
+<p>Jangan bagikan token. Samarkan token dan sandi pada bukti uji. Untuk request buatan sendiri di dalam koleksi pilih <b>Authorization → Inherit auth from parent</b>.</p>
+<h3>Login di frontend</h3>
+<p>Form mengirim username dan password ke <code data-url="be/auth/login.php"></code>. Template menyimpan token di tab ini. Saat memakai jQuery dengan <code>base_url</code>, template menambahkan header <code>Authorization: Bearer …</code> otomatis. Jika login kedaluwarsa, masuk kembali. Untuk mengakhiri akses gunakan <b>Keluar</b>.</p>
 <h3>Ikuti contoh Kategori Barang</h3>
 <p>Tabel <code>kategori_barang</code> menyimpan id dan nama. Telusuri satu permintaan di Network browser, lalu buka file berikut sesuai urutan tugas. Contoh sudah bekerja dan tidak perlu diubah.</p>
-<ol><li>API baca — <code>be/contoh/baca.php</code> mengirim daftar JSON dari MySQL. Coba <a href="be/contoh/baca.php?q=Alat">GET dengan pencarian</a> sesudah login.</li>
+<ol><li>API baca — <code>be/contoh/baca.php</code> mengirim daftar JSON dari MySQL. Uji melalui <b>02 Coba API contoh</b> di Postman.</li>
 <li>Tampilan baca — <code>fe/contoh/baca.html</code> memuat daftar, pencarian dan tabel.</li>
 <li>API aksi — <code>be/contoh/aksi.php</code> memvalidasi POST untuk tambah atau ubah dan DELETE untuk hapus.</li>
 <li>Tampilan aksi — <code>fe/contoh/aksi.html</code> mengirim formulir. Lihat tombol hapus dan cetak pada baris tabel di <code>fe/contoh/baca.html</code>.</li></ol>
@@ -46,7 +51,44 @@ $db_name = 'uas_pbp26_sr';</pre>
 <tr><td>4</td><td>Frontend</td><td><code>fe/…/aksi.html</code></td><td>Form, konfirmasi atau cetak PDF</td></tr>
 <tr><td>5</td><td>Integrasi</td><td>Empat file milik sendiri</td><td>Uji bersama dan perbaiki hasil review</td></tr></tbody></table></div>
 <p>Setiap Issue berbobot 25%. Branch awal <code>master</code>. Nama branch tugas ada di tabel pada tiap Issue. Gunakan checklist untuk memeriksa pekerjaan dan hasil pengujian.</p>
-<p>Untuk Postman, kirim POST ke <code data-url="be/auth/login.php"></code> dengan form-data <code>username</code> dan <code>password</code>. Pakai alamat dan port yang sama untuk API berikutnya agar cookie sesi ikut terkirim. Uji GET <code>be/contoh/baca.php</code>. Setelah itu ganti URL dan metode sesuai Issue. Untuk data bawaan gunakan periode 1–31 Desember 2026. Hasil dapat berbeda sesudah data diubah. Samarkan cookie dan password sebelum mengambil screenshot.</p>
+<p>Jangan commit env.php, gambar unggahan, akun, token, NIM atau password. Gunakan data contoh untuk bukti uji karena PR di repo ini bersifat publik.</p></section>
+<section class="panel"><h2>Cara menguji fitur</h2>
+<p>Hasil pemeriksaan hanya mencerminkan kode yang ada di komputer ini.</p>
+<ol><li><b>API baca.</b> Setelah login pilih <b>Cek API baca</b> di beranda. Periksa GET, status, struktur JSON, dan jumlah baris. Klik kode pada hasil untuk melihat JSON. Data kosong harus diuji ulang. Belum dikerjakan berarti file belum ditemukan. Periksa nama dan letak folder.</li>
+<li><b>Tampilan baca.</b> Cocokkan data di browser dengan hasil API baca. Uji filter, data kosong dan pesan gagal. Aksi simpan belum diperlukan.</li>
+<li><b>API aksi.</b> Gunakan data awal. Uji sukses dan penolakan di Postman. Cocokkan hasil melalui API baca atau database. Untuk laporan, bandingkan total dengan data sumber.</li>
+<li><b>Tampilan aksi.</b> Uji form atau cetak di browser. Muat ulang untuk memeriksa hasil. Gunakan data terpisah untuk uji hapus.</li>
+<li><b>Integrasi.</b> Ikuti skenario di bagian 5 dan periksa logout serta seluruh hasil perbaikan.</li></ol>
+<p>Semua tim boleh mulai paralel. Gunakan urutan ini saat menguji bersama.</p><ol><li>Akun</li><li>Barang dan pemasok</li><li>Stok dan penjualan</li><li>Laporan dan ringkasan</li></ol></section><section id="ui" class="panel"><h2>4. Gunakan template bersama</h2>
+<h3>Aktifkan menu tugas</h3>
+<p>Masuk ke <a href="#peta">peta tugas</a> dan klik nama fitur untuk pratinjau, misalnya <a href="index.html#SR-001">SR-001</a>. Buat folder fitur dan <code>baca.html</code> sesuai Issue. Simpan dan muat ulang aplikasi agar menu muncul. Tambahkan <code>aksi.html</code> di folder yang sama. Nama menu mengikuti <code>fe/assets/modul.js</code>.</p>
+<details class="mb-3"><summary>Contoh membuat menu di luar daftar tugas</summary>
+<p>Untuk latihan lokal saja, salin <code>fe/contoh/</code> menjadi <code>fe/latihan/</code>. Di bagian akhir <code>fe/assets/menu.js</code> tambahkan baris berikut. Gunakan kode unik, lalu buka <code>index.html#LATIHAN</code>. Ubah alamat API kedua fragmen jika datanya berbeda.</p>
+<pre class="bg-light p-3">menuTetap.push({
+    kode: ['LATIHAN'], nama: 'Latihan', grup: 'Contoh',
+    path: 'latihan', baca: 'Daftar', aksi: 'Form'
+});</pre><p>Jangan sertakan perubahan latihan ini dalam PR tugas.</p></details>
+<h3>Frontend</h3>
+<p>Menu, header, login, Bootstrap dan jQuery dimuat sekali di <code>index.html</code>. Setiap fitur punya dua area, baca di atas dan aksi di bawah. Buat sendiri file HTML sesuai Issue. Ikuti screenshot di bagian <b>Acuan tampilan</b>. Jangan membuat ulang tag html, head, body, menu atau script pustaka.</p>
+<p>Buka <code>fe/contoh/baca.html</code> dan <code>fe/contoh/aksi.html</code> di editor untuk melihat pola. Gunakan <code>base_url + 'akun/profil/baca.php'</code> untuk contoh alamat API. Sesuaikan dengan fitur kalian. Script jQuery diletakkan di bawah elemen HTML pada fragmen. Gunakan ID elemen berbeda di kedua bagian. Tampilkan teks API lewat <code>.text()</code>. Setelah berhasil menyimpan, panggil <code>muatBagian('baca')</code>.</p>
+<p>Gunakan <code>table-responsive</code> untuk tabel, <code>form-control</code> untuk input dan <code>form-select</code> untuk pilihan. Gunakan <code>novalidate</code>, tampilkan pesan API di bawah isian dan pertahankan nilai lain. Uji layar sempit serta data kosong.</p>
+<h3>Cetak laporan PDF</h3><p>Lihat <code>fe/contoh/baca.html</code>. Tampilkan judul, tanggal atau filter, rincian serta total di satu area. Setelah data dimuat, panggil <code>cetakPDF('#laporan')</code> dari tombol. Elemen dengan class <code>tanpa-cetak</code> tidak ikut dicetak. Pilih <b>Simpan sebagai PDF</b> di dialog, nonaktifkan header dan footer browser, lalu periksa kembali berkasnya.</p>
+<h3>Backend</h3>
+<p>Ikuti file <code>be/contoh/baca.php</code> dan <code>be/contoh/aksi.php</code> untuk CRUD. Di awal file PHP fitur, panggil <code>require_once __DIR__ . '/../../assets/cek-token.php';</code> setelah tag pembuka PHP. Folder fitur dua tingkat di bawah <code>be</code>. Pemeriksaan token menyediakan <code>$koneksi</code> dan <code>$pengguna_id</code>. Periksa metode permintaan sesuai Issue. Lihat nama kolom di <code>be/migrations/</code>. Jangan mengubah struktur tabel sendiri. Gunakan format tanggal YYYY-MM-DD dan rupiah bulat. Bungkus perubahan terkait dalam satu transaksi database.</p>
+<details class="mb-3"><summary>Pola transaksi untuk dua perubahan yang harus berhasil bersama</summary>
+<p>Validasi input lebih dahulu. Panggil <code>bind_param()</code> sebelum <code>execute()</code> agar berjalan mulai PHP 8.0. Gunakan <code>i</code> untuk integer dan <code>s</code> untuk teks. Di dalam transaksi, kunci baris yang dipakai lewat SELECT … FOR UPDATE, periksa ulang syarat dan jalankan perubahan kedua hanya jika yang pertama berhasil. Sesuaikan variabel berikut dengan fitur.</p>
+<pre class="bg-light p-3">$koneksi-&gt;begin_transaction();
+// Ambil dan periksa baris dengan kunci sebelum menulis.
+// Contoh dua parameter integer untuk UPDATE dan satu teks untuk INSERT.
+$ubah-&gt;bind_param('ii', $jumlah, $id);
+$catat-&gt;bind_param('s', $rincian);
+$ok = $boleh &amp;&amp; $ubah-&gt;execute() &amp;&amp; $ubah-&gt;affected_rows === 1;
+if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
+    // Kirim respons sukses.
+} else {
+    $koneksi-&gt;rollback();
+    // Kirim pesan gagal dan hentikan proses.
+}</pre></details>
 <p>Gunakan 200 untuk sukses, 201 untuk data baru, 400 untuk input, 401 untuk belum login, 404 untuk ID tidak ditemukan, 405 untuk metode salah dan 409 untuk konflik. Lihat contoh format di bawah.</p>
 <pre class="bg-light p-3 rounded">{
   "status": "error",
@@ -63,12 +105,31 @@ $db_name = 'uas_pbp26_sr';</pre>
      let q=$(this).val().toLowerCase().trim();
      $('#peta tbody tr').each(function(){$(this).toggle($(this).text().toLowerCase().includes(q));});
  });
-</script><script>
+</script><script src="fe/assets/konfigurasi.php"></script><script>
+document.getElementById('unduh-postman').onclick = async function () {
+    const info = document.getElementById('info-postman');
+    try {
+        const hasil = await fetch('postman.json', {cache:'no-store'});
+        if (!hasil.ok) throw new Error();
+        const koleksi = await hasil.json();
+        koleksi.variable[0].value = base_url.replace(/\/$/, '');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(koleksi, null, 2)], {type:'application/json'}));
+        link.download = 'UAS-SR.postman_collection.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        info.textContent = 'Impor file JSON ini di Postman Desktop.';
+    } catch {
+        info.textContent = 'Buka petunjuk.html melalui Apache dan periksa postman.json.';
+    }
+};
 document.querySelectorAll('[data-url]').forEach(function (el) {
     if (!['http:', 'https:'].includes(location.protocol)) {
         el.textContent = 'Buka petunjuk.html melalui server PHP lokal';
         return;
     }
-    el.textContent = new URL(el.dataset.url, window.location.href).href;
+    el.textContent = el.dataset.url.startsWith('be/') && window.base_url
+        ? new URL(el.dataset.url.slice(3), base_url).href
+        : new URL(el.dataset.url, window.location.href).href;
 });
 </script></body></html>

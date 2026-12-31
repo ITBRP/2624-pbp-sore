@@ -1,12 +1,8 @@
 <?php
-require_once __DIR__ . '/../assets/cek-sesi.php';
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['status'=>'error','msg'=>'Gunakan POST.']);
-    exit();
+require_once __DIR__.'/../assets/cek-token.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') galatApi(405, 'Gunakan POST.');
+$hapus = $koneksi->prepare('DELETE FROM token_api WHERE token_hash = ?');
+if (!$hapus || !$hapus->bind_param('s', $token_hash) || !$hapus->execute()) {
+    galatApi(500, 'Gagal mencabut token.');
 }
-// Bersihkan data di server dan cookie pada browser.
-$_SESSION = [];
-setcookie(session_name(),'',time()-3600,$folder);
-session_destroy();
 echo json_encode(['status'=>'success','msg'=>'Berhasil keluar.']);

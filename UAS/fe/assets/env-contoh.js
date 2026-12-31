@@ -1,2 +1,2 @@
-// Otomatis membentuk URL lengkap API dari halaman yang sedang dibuka.
-var base_url = new URL('be/', window.location.href).href;
+// Salin menjadi env.js. Untuk XAMPP dengan susunan bawaan, biarkan seperti ini.
+var uasBackend = new URL('be/', window.location.href).href;

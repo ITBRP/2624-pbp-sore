@@ -7,10 +7,15 @@
 
 1. Gunakan branch awal `master`. Nama branch tugas tercantum di setiap Issue.
 2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.0+, mysqli dengan mysqlnd dan mbstring. Di phpMyAdmin buat **database kosong** `uas_pbp26_sr` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
-3. Baca `petunjuk.html` di folder aplikasi melalui server PHP lokal. XAMPP standar memakai MySQL di `127.0.0.1:3306` dengan pengguna `root` dan sandi kosong. Bila berbeda, salin `be/assets/env-contoh.php` menjadi `be/assets/env.php` lalu sesuaikan. Untuk PHP di host dan MySQL Docker gunakan port yang dipublikasikan, misalnya 952. Untuk PHP dalam container lihat bagian Docker di petunjuk.
-   URL lengkap frontend mengikuti protokol, host, port dan folder halaman. Tidak perlu mengatur alamat API manual.
-4. Buka `install.php` dari tautan di petunjuk sekali untuk memasang tabel, data contoh dan akun latihan. Masuk ke aplikasi memakai `admin` / `admin`. Sandi admin yang sudah ada tetap berlaku. Hanya untuk latihan di komputer yang menjalankan server.
+3. Salin `fe/assets/env-contoh.js` menjadi `fe/assets/env.js` tanpa mengubah isinya. Salin `be/assets/env-contoh.php` menjadi `be/assets/env.php`. Sesuaikan hanya bila MySQL berbeda dari XAMPP standar. Pertahankan konfigurasi lokal yang sudah cocok.
+4. Buka `UAS/install.php` sekali, termasuk untuk proyek lama. Installer menambahkan tabel token tanpa menghapus data. Gunakan akun latihan awal `admin` / `admin` atau sandi yang sudah diubah.
 5. Buka **Data master → Kategori Barang**. Cari Alat tulis, tambah Elektronik, ubah, cetak PDF dan hapus data latihanmu. Gunakan alamat server yang sama selama latihan.
+
+## Uji API tanpa menyalin token
+
+Buka `UAS/petunjuk.html#postman` melalui Apache. Klik **Unduh koleksi Postman** dan impor hasil unduhan. Kirim **01 Login** lalu **02 Coba API contoh**. Cari kode kartu dan uji permintaannya. Untuk HTTP 401 ulangi login. Jangan membagikan token atau sandi.
+
+Di API pribadi gunakan `../../assets/cek-token.php` untuk memperoleh `$pengguna_id`. Frontend mengirim token otomatis pada permintaan jQuery ke `base_url`. Konfigurasi standar tidak perlu diedit. Khusus dua server lokal berbeda, isi `uasBackend` di salinan `env.js` dengan URL lengkap folder API berakhiran `/be/`. Frontend dan backend sama-sama menggunakan Apache dan PHP.
 
 ## Struktur dan cara kerja
 
@@ -18,7 +23,7 @@
 - `fe/assets/env.js` dan `be/assets/env.php` adalah file lokal yang diabaikan Git. Menu bersama ada di `fe/assets/menu.js`. Jangan simpan kata sandi di JavaScript. Bootstrap dan jQuery sudah tersedia. Gambar unggahan masuk ke `be/assets/img/`.
 - `be/contoh/baca.php`, `be/contoh/aksi.php`, `fe/contoh/baca.html` dan `fe/contoh/aksi.html` menunjukkan CRUD serta cetak. Lihat `be/migrations/` untuk susunan tabel dan `tugas/` untuk salinan setiap Issue.
 - Buat folder dan file sesuai Issue. Setelah membuat `fe/…/baca.html`, muat ulang aplikasi agar menu muncul. Tambahkan file aksi pada folder fitur yang sama.
-- Gunakan checklist pengerjaan dan pengujian di setiap Issue. Samarkan data pribadi, cookie dan sandi. Tiap Issue berbobot 25% dari paket individu.
+- Gunakan checklist pengerjaan dan pengujian di setiap Issue. Samarkan data pribadi, token dan sandi. Tiap Issue berbobot 25% dari paket individu.
 
 ### Alur pengerjaan
 
@@ -36,4 +41,4 @@ Pilih **Pengujian API mahasiswa → Cek API baca** di beranda untuk memeriksa be
 **Uji penerimaan akhir** · Pilih barang dan pemasok. Terima 10 buku tulis, lalu jual 2 buku seharga Rp8.000 per unit. Dari pembayaran Rp20.000, cek kembalian Rp4.000. Stok naik bersih 8 dan omzet bertambah Rp16.000.
 
 
-Simpan laporan transaksi sebagai PDF, cocokkan angka dengan data sumber, lalu uji logout dan akses API tanpa sesi.
+Simpan laporan transaksi sebagai PDF, cocokkan angka dengan data sumber, lalu uji logout dan akses API tanpa token.

@@ -69,7 +69,7 @@
                             </div>
                             <div id="jumlah-baca" aria-live="polite"></div>
                             <details class="mt-2"><summary>Lihat hasil per API</summary>
-                                <p>Klik kode API yang sudah dibuat untuk membuka JSON di tab baru.</p>
+                                <p>Klik kode API yang sudah dibuat untuk melihat JSON.</p>
                                 <div class="table-responsive"><table class="table table-sm align-middle">
                                     <thead><tr><th>Kode</th><th>Fitur</th><th>Hasil GET</th></tr></thead>
                                     <tbody id="baris-baca"></tbody>
@@ -92,11 +92,15 @@
         </div>
     </div>
     <script src="fe/assets/jquery.min.js"></script>
+    <dialog id="detail-json" class="panel">
+        <form method="dialog"><button class="btn btn-outline-secondary mb-2">Tutup</button></form>
+        <pre id="isi-json"></pre>
+    </dialog>
     <div id="lembar-cetak"></div>
     <script src="fe/assets/konfigurasi.php"></script>
     <script src="fe/assets/menu.js"></script>
     <script src="fe/assets/modul.js"></script>
-    <script src="fe/assets/aplikasi.js?v=4"></script>
-    <script src="fe/assets/cek-baca.js?v=4"></script>
+    <script src="fe/assets/aplikasi.js?v=5"></script>
+    <script src="fe/assets/cek-baca.js?v=5"></script>
 </body>
 </html>

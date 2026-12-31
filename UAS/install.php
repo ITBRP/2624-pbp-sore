@@ -16,7 +16,7 @@ function selesai($kode, $pesan, $konfirmasi = false) {
 }
 require_once __DIR__.'/be/assets/lokal.php';
 if (!aksesLokal()) {
-    selesai(403, 'Server tidak mengenali koneksi ini sebagai lokal. Buka alamat proyek di komputer yang menjalankan server PHP. Jika memakai Docker, periksa UAS_DOCKER_GATEWAY.');
+    selesai(403, 'Server tidak mengenali koneksi ini sebagai lokal. Buka alamat proyek di komputer yang menjalankan server PHP.');
 }
 if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
     selesai(403, 'Tautan dibuka dari situs lain. Instalasi belum dimulai. Jika ini proyek UAS Anda, lanjutkan dari halaman ini. Port tetap sama.', true);

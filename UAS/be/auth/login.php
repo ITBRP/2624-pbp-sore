@@ -30,13 +30,19 @@ if (!$row || !password_verify($password, $row['password_hash'])) {
     echo json_encode(['status'=>'error','msg'=>'Username atau password salah.']);
     exit();
 }
-// Ganti ID session saat login. Hanya ID dan username yang diperlukan aplikasi.
-session_regenerate_id(true);
-$_SESSION['pengguna_id'] = $row['id'];
-$_SESSION['username'] = $row['username'];
-$pengguna_id = $row['id'];
-$log = $koneksi->prepare('INSERT INTO riwayat_login(pengguna_id) VALUES (?)');
-if ($log && $log->bind_param('i', $pengguna_id)) {
-    $log->execute();
+// Browser dan Postman mendapat token masing-masing. Simpan hanya hash di database.
+$pengguna_id = (int) $row['id'];
+$token = bin2hex(random_bytes(32));
+$hash = hash('sha256', $token);
+$simpan = $koneksi->prepare('INSERT INTO token_api(token_hash, pengguna_id, kedaluwarsa)
+    VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))');
+if (!$simpan) galatApi(409, 'Jalankan UAS/install.php untuk menambah tabel token.');
+if (!$simpan->bind_param('si', $hash, $pengguna_id) || !$simpan->execute()) {
+    galatApi(500, 'Token gagal dibuat.');
 }
-echo json_encode(['status'=>'success','msg'=>'Login berhasil','data'=>['id'=>$row['id'],'username'=>$row['username']]]);
+$koneksi->query('DELETE FROM token_api WHERE kedaluwarsa <= UTC_TIMESTAMP()');
+$log = $koneksi->prepare('INSERT INTO riwayat_login(pengguna_id) VALUES (?)');
+if ($log && $log->bind_param('i', $pengguna_id)) $log->execute();
+echo json_encode(['status'=>'success','msg'=>'Login berhasil','data'=>[
+    'id'=>$pengguna_id, 'username'=>$row['username'], 'token'=>$token, 'expires_in'=>28800
+]]);

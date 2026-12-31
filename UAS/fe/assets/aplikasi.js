@@ -1,51 +1,66 @@
-// Versi lama env.js mungkin masih memakai alamat dari komputer lain.
-// Login dan API memakai protokol, host, port dan folder aplikasi yang sama.
-var alamatAPI = new URL('be/', window.location.href).href;
-if (typeof base_url === 'undefined' || base_url !== alamatAPI) {
-    window.base_url = alamatAPI;
-}
+// Satu token per tab dan alamat API. Tidak ada cookie login.
 var aktif;
-var halamanFitur = {baca: [], aksi: []};
+const kunciToken = 'uas:' + base_url;
+const apiTujuan = new URL(base_url);
 
-// Jika sesi habis saat memakai API, kembali ke formulir masuk.
-$(document).ajaxError(function (event, xhr) {
-    if (xhr.status === 401 && !$('#aplikasi').prop('hidden')) {
-        window.location.reload();
+function untukAPI(url) {
+    const tujuan = new URL(url, location.href);
+    return tujuan.origin === apiTujuan.origin && tujuan.pathname.startsWith(apiTujuan.pathname);
+}
+
+// Semua $.ajax, $.getJSON dan $.post mahasiswa memakai aturan yang sama.
+$.ajaxPrefilter(function (opsi, awal, xhr) {
+    const token = sessionStorage.getItem(kunciToken);
+    if (token && untukAPI(opsi.url) && opsi.url !== base_url + 'auth/login.php') {
+        xhr.setRequestHeader('Authorization', 'Bearer ' + token);
     }
 });
 
-$.getJSON(base_url+'auth/status.php', function (hasil) {
-    if (!hasil.masuk) return;
+function kembaliLogin() {
+    sessionStorage.removeItem(kunciToken);
+    window.location.replace('index.html');
+}
+
+$(document).ajaxError(function (event, xhr, opsi) {
+    if (xhr.status === 401 && untukAPI(opsi.url) && sessionStorage.getItem(kunciToken)) {
+        kembaliLogin();
+    }
+});
+
+function bukaDashboard(username) {
     $('#gerbang').prop('hidden', true);
     $('#aplikasi, #keluar').prop('hidden', false);
-    $('#nama').text(hasil.username);
-    $.getJSON(base_url+'auth/menu.php', function (res) {
-        halamanFitur.baca = res.data;
-        halamanFitur.aksi = res.aksi;
-        buatMenu(res.data);
-        bukaHalaman();
-    }).fail(function () { $('#kabar').prop('hidden',false).text('Periksa API menu.'); });
-}).fail(function (xhr) {
-    $('#pesan').text(xhr.responseJSON?.msg || 'API tidak merespons. Buka aplikasi melalui server PHP dan periksa '+base_url+'auth/status.php');
-});
+    $('#nama').text(username);
+    buatMenu(halamanFitur.baca);
+    bukaHalaman();
+}
+
+if (sessionStorage.getItem(kunciToken)) {
+    $.getJSON(base_url+'auth/status.php', function (hasil) {
+        bukaDashboard(hasil.username);
+    }).fail(function (xhr) {
+        $('#pesan').text(xhr.responseJSON?.msg || 'API tidak merespons. Periksa ' + base_url);
+    });
+}
 
 $('#akun').on('submit', function (e) {
     e.preventDefault();
-    let isi = new FormData(this);
-    $('#masuk').prop('disabled',true);
-    $('#pesan').text('');
+    $('#masuk').prop('disabled', true);
     $.ajax({
         url: base_url+'auth/login.php',
-        type: 'POST', data: isi, contentType: false, processData: false, dataType: 'json',
-        success: function () { window.location.reload(); },
-        error: function (xhr) {
-            $('#pesan').text(xhr.responseJSON?.msg || 'Login gagal. Periksa server PHP dan alamat '+base_url+'auth/login.php');
-            $('#masuk').prop('disabled',false);
-        }
-    });
+        type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json'
+    }).done(function (hasil) {
+        sessionStorage.setItem(kunciToken, hasil.data.token);
+        $('#password').val('');
+        bukaDashboard(hasil.data.username);
+    }).fail(function (xhr) {
+        $('#pesan').text(xhr.responseJSON?.msg || 'Login gagal. Periksa ' + base_url+'auth/login.php');
+    }).always(function () { $('#masuk').prop('disabled', false); });
 });
 $('#keluar').on('click', function () {
-    $.post(base_url+'auth/logout.php').always(function () { window.location.replace('index.html'); });
+    $.post(base_url+'auth/logout.php').done(kembaliLogin).fail(function (xhr) {
+        if (xhr.status !== 401) alert('Gagal keluar. Periksa koneksi dan coba lagi.');
+    });
 });
 
 // Judul dan rute berasal dari daftar modul yang sudah disiapkan untuk kelas ini.

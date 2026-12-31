@@ -1,6 +1,6 @@
 <?php
 // API baca. Ambil daftar dan saring berdasarkan nama.
-require_once __DIR__.'/../assets/cek-sesi.php';
+require_once __DIR__.'/../assets/cek-token.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['status'=>'error','msg'=>'Gunakan GET.']);

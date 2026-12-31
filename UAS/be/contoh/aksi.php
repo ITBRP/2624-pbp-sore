@@ -1,6 +1,6 @@
 <?php
 // API aksi. Gunakan POST untuk tambah atau ubah dan DELETE untuk hapus.
-require_once __DIR__.'/../assets/cek-sesi.php';
+require_once __DIR__.'/../assets/cek-token.php';
 function gagal($kode, $pesan) {
     http_response_code($kode);
     echo json_encode(['status'=>'error','msg'=>$pesan,'errors'=>['nama'=>$pesan]]);
