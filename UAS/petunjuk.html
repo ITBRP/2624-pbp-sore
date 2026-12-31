@@ -1,4 +1,4 @@
-<!-- BUKA FILE INI DI BROWSER. Pakai alamat localhost melalui XAMPP untuk menjalankan aplikasi. -->
+<!-- BUKA FILE INI DI BROWSER. Pakai alamat server PHP lokal untuk menjalankan aplikasi. -->
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Petunjuk UAS · Sore</title><link rel="stylesheet" href="fe/assets/bootstrap.min.css"><link rel="stylesheet" href="fe/assets/kelas.css">
 <style>main{max-width:1040px;margin:30px auto;padding:0 18px}section{margin:20px 0}li{margin:10px 0}code{overflow-wrap:anywhere;color:#205a79}p{margin:.5rem 0}h3{margin-top:20px}td,th{vertical-align:middle}.table a{white-space:nowrap}.top{display:flex;gap:12px;flex-wrap:wrap}.jump{display:inline-block;padding:5px}</style></head>
@@ -9,11 +9,11 @@
 <section class="panel"><h2>1. Siapkan proyek lokal</h2><ol>
 <li>Buka <a href="https://github.com/ITBRP/2624-pbp-sore">repo kelas</a>. Pastikan tidak ada local changes dan branch <code>master</code> sudah dibagikan. Pindah ke branch <code>master</code> lalu pull versi terbaru. Jika repo lama membingungkan, clone ke folder baru dan simpan pekerjaan lama.</li>
 <li>Letakkan repo di <code>C:\xampp\htdocs\2624-pbp-sore</code>. Jalankan Apache dan MySQL. Gunakan PHP 8.0 atau lebih baru. Bootstrap dan jQuery ada di folder assets. Tidak perlu menjalankan npm atau Composer.</li>
-<li>Buka <a href="./" data-url="./">http://localhost/2624-pbp-sore/UAS/</a> di browser. Sesuaikan nama folder atau port Apache jika berbeda. Jangan menjalankan aplikasi lewat file:// atau Live Server.</li>
-<li>Di <a href="/phpmyadmin/">phpMyAdmin</a>, pilih <b>Baru</b>. Buat database kosong <code>uas_pbp26_sr</code> dengan utf8mb4. Jika nama itu sudah dipakai proyek lain, gunakan nama baru. Jangan hapus tabel atau impor SQL.</li>
+<li>Buka <a href="./" data-url="./">halaman aplikasi</a> di browser. Alamat mengikuti server PHP dan folder tempat petunjuk ini dibuka. Jangan menjalankan aplikasi lewat file:// atau Live Server.</li>
+<li>Buka phpMyAdmin lewat panel server atau <a href="/phpmyadmin/">tautan standar XAMPP</a>. Di phpMyAdmin, pilih <b>Baru</b>. Buat database kosong <code>uas_pbp26_sr</code> dengan utf8mb4. Jika nama itu sudah dipakai proyek lain, gunakan nama baru. Jangan hapus tabel atau impor SQL.</li>
 </ol></section>
 <section class="panel"><h2>2. Konfigurasi lokal dan login</h2>
-<p>Gunakan localhost dengan PHP 8.0 atau lebih baru, mysqli dengan mysqlnd dan mbstring. Gunakan database khusus <b>Inventaris dan Penjualan</b> yang dibuat di langkah 1.</p>
+<p>Gunakan server lokal dengan PHP 8.0 atau lebih baru, mysqli dengan mysqlnd dan mbstring. Gunakan database khusus <b>Inventaris dan Penjualan</b> yang dibuat di langkah 1.</p>
 <ol><li><b>XAMPP standar</b> langsung memakai konfigurasi berikut. Jika berbeda, buka <code>UAS/be/assets/</code>. Salin <code>env-contoh.php</code> menjadi <code>env.php</code> di folder yang sama. Edit hasil salinan. Sesuaikan kelima nilai dengan MySQL lokal. Contoh untuk XAMPP standar:</li></ol>
 <pre class="bg-light p-3 rounded">&lt;?php
 $db_host = '127.0.0.1';
@@ -27,7 +27,7 @@ $db_name = 'uas_pbp26_sr';</pre>
 <p><b>PHP dan MySQL di container terpisah.</b> Gunakan nama layanan database, misalnya <code>db</code>, dan port internal <code>3306</code>. Variabel container PHP <code>UAS_DB_HOST</code>, <code>UAS_DB_PORT</code>, <code>UAS_DB_USER</code>, <code>UAS_DB_PASSWORD</code> dan <code>UAS_DB_NAME</code> mengesampingkan nilai file jika diisi.</p>
 <p>Publikasikan web hanya ke loopback, misalnya <code>127.0.0.1:8080:80</code>. Jika PHP melihat koneksi dari gateway Docker, isi <code>UAS_DOCKER_GATEWAY</code> di container PHP dengan satu alamat IP gateway tersebut. Jangan membuka aplikasi latihan ke jaringan publik.</p></details>
 <ol start="2"><li>Alamat API lengkap mengikuti browser secara otomatis, termasuk HTTPS, port dan nama folder. Tidak perlu mengedit <code>fe/assets/env.js</code>. Contoh alamat saat ini <code data-url="be/"></code>. Jika salinan lama masih memakai alamat lain, aplikasi mengutamakan folder <code>be/</code> di proyek ini.</li>
-<li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code data-url="install.php"></code>. Jika Apache memakai port 2026, gunakan <code>http://localhost:2026/</code> diikuti nama folder proyek dan <code>/UAS/install.php</code>. Buka langsung dari bilah alamat browser. Port Apache berbeda dari port MySQL. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
+<li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code data-url="install.php"></code>. Gunakan alamat yang ditampilkan di sini, termasuk port jika ada. Port Apache berbeda dari port MySQL. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
 <li>Buka <a href="index.html">halaman login</a>. Username awal <code>admin</code> dan password awal <code>admin</code> hanya untuk latihan lokal. Jika sebelumnya sudah ada akun admin, pakai sandi lama. Login berbeda dari akun MySQL.</li>
 <li>Pilih <a href="index.html#DEMO">Data master → Kategori Barang</a>. Cari Alat tulis, tambah Elektronik, ubah, lalu cetak daftar sebagai PDF. Hapus hanya data latihan yang kamu tambahkan.</li></ol>
 <h3>Ikuti contoh Kategori Barang</h3>
@@ -111,6 +111,10 @@ if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
  });
 </script><script>
 document.querySelectorAll('[data-url]').forEach(function (el) {
+    if (!['http:', 'https:'].includes(location.protocol)) {
+        el.textContent = 'Buka petunjuk.html melalui server PHP lokal';
+        return;
+    }
     el.textContent = new URL(el.dataset.url, window.location.href).href;
 });
 </script></body></html>
