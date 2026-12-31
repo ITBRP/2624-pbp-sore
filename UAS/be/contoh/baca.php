@@ -13,7 +13,8 @@ if (!is_string($q) || mb_strlen($q)>80) {
     exit();
 }
 $stmt = $koneksi->prepare('SELECT id, nama FROM kategori_barang WHERE nama LIKE ? ORDER BY id DESC');
-if (!$stmt || !$stmt->execute(['%'.trim($q).'%'])) {
+$pola = '%'.trim($q).'%';
+if (!$stmt || !$stmt->bind_param('s', $pola) || !$stmt->execute()) {
     http_response_code(500);
     echo json_encode(['status'=>'error','msg'=>'Periksa instalasi tabel kategori_barang.']);
     exit();

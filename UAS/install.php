@@ -20,7 +20,8 @@ require __DIR__.'/be/assets/env.php';
 require __DIR__.'/be/assets/koneksi.php';
 if (!$ada) selesai(400, 'Buat database kosong di phpMyAdmin sesuai nama pada env.php.');
 $kunci = $koneksi->prepare('SELECT GET_LOCK(?, 5) AS ok');
-if (!$kunci || !$kunci->execute(['uas_'.sha1($db_name)]) || !$kunci->get_result()->fetch_assoc()['ok']) {
+$namaKunci = 'uas_'.sha1($db_name);
+if (!$kunci || !$kunci->bind_param('s', $namaKunci) || !$kunci->execute() || !$kunci->get_result()->fetch_assoc()['ok']) {
     selesai(409, 'Instalasi lain sedang berjalan. Silakan coba lagi.');
 }
 // Tolak database proyek lain. Migrasi 002 berbeda untuk setiap kelas.
@@ -44,7 +45,8 @@ foreach (glob($folder.'*.sql') as $file) {
     if (in_array($nama, $sudah, true)) continue;
     $catat = $koneksi->prepare('INSERT INTO uas_migrasi(nama) VALUES (?)');
     $koneksi->begin_transaction();
-    if (!$catat || !$koneksi->query(file_get_contents($file)) || !$catat->execute([$nama]) || !$koneksi->commit()) {
+    if (!$catat || !$catat->bind_param('s', $nama) || !$koneksi->query(file_get_contents($file))
+        || !$catat->execute() || !$koneksi->commit()) {
         $koneksi->rollback();
         selesai(500, 'Periksa migrasi '.$nama.' lalu buka kembali halaman ini.');
     }
@@ -54,5 +56,6 @@ $akun = $koneksi->query("SELECT id FROM pengguna WHERE username='admin'");
 if (!$akun) selesai(500, 'Periksa struktur tabel pengguna.');
 if ($akun->num_rows) selesai(200, 'Tabel siap. Akun admin sudah tersedia dan sandi lama tetap berlaku.');
 $stmt = $koneksi->prepare("INSERT INTO pengguna(username,password_hash,nama) VALUES ('admin',?,'Administrator')");
-if (!$stmt || !$stmt->execute([password_hash('admin', PASSWORD_DEFAULT)])) selesai(500, 'Akun admin gagal dibuat.');
+$hash = password_hash('admin', PASSWORD_DEFAULT);
+if (!$stmt || !$stmt->bind_param('s', $hash) || !$stmt->execute()) selesai(500, 'Akun admin gagal dibuat.');
 selesai(200, 'Tabel dan data awal siap. Masuk dengan username admin dan password admin. Khusus latihan lokal.');

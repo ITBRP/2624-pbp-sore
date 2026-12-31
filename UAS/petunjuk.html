@@ -8,12 +8,12 @@
 <div class="top mt-3"><a class="btn btn-primary" href="index.html">Buka aplikasi</a><a class="btn btn-outline-secondary" href="#peta">Cari tugas saya</a><a class="btn btn-outline-secondary" href="#ui">Panduan UI dan API</a></div>
 <section class="panel"><h2>1. Siapkan proyek di XAMPP</h2><ol>
 <li>Buka <a href="https://github.com/ITBRP/2624-pbp-sore">repo kelas</a>. Pastikan tidak ada local changes dan branch <code>master</code> sudah dibagikan. Pindah ke branch <code>master</code> lalu pull versi terbaru. Jika repo lama membingungkan, clone ke folder baru dan simpan pekerjaan lama.</li>
-<li>Letakkan repo di <code>C:\xampp\htdocs\2624-pbp-sore</code>. Jalankan Apache dan MySQL. Gunakan PHP 8.1 atau lebih baru. Bootstrap dan jQuery ada di folder assets. Tidak perlu menjalankan npm atau Composer.</li>
+<li>Letakkan repo di <code>C:\xampp\htdocs\2624-pbp-sore</code>. Jalankan Apache dan MySQL. Gunakan PHP 8.0 atau lebih baru. Bootstrap dan jQuery ada di folder assets. Tidak perlu menjalankan npm atau Composer.</li>
 <li>Buka <a href="http://localhost/2624-pbp-sore/UAS/">http://localhost/2624-pbp-sore/UAS/</a> di browser. Sesuaikan nama folder atau port Apache jika berbeda. Jangan menjalankan aplikasi lewat file:// atau Live Server.</li>
 <li>Di <a href="http://localhost/phpmyadmin/">phpMyAdmin</a>, pilih <b>Baru</b>. Buat database kosong <code>uas_pbp26_sr</code> dengan utf8mb4. Jika nama itu sudah dipakai proyek lain, gunakan nama baru. Jangan hapus tabel atau impor SQL.</li>
 </ol></section>
 <section class="panel"><h2>2. Konfigurasi lokal dan login</h2>
-<p>Gunakan localhost dengan PHP 8.1 atau lebih baru, mysqli dan mbstring. Gunakan database khusus <b>Inventaris dan Penjualan</b> yang dibuat di langkah 1.</p>
+<p>Gunakan localhost dengan PHP 8.0 atau lebih baru, mysqli dengan mysqlnd dan mbstring. Gunakan database khusus <b>Inventaris dan Penjualan</b> yang dibuat di langkah 1.</p>
 <ol><li>Di editor, buka <code>UAS/be/assets/</code>. Salin <code>env-contoh.php</code> menjadi <code>env.php</code> di folder yang sama. Edit hasil salinan. Sesuaikan kelima nilai dengan MySQL lokal. Contoh untuk XAMPP standar:</li></ol>
 <pre class="bg-light p-3 rounded">&lt;?php
 $db_host = '127.0.0.1';
@@ -77,11 +77,14 @@ git push -u origin UAS_SR_001</pre><p>Buka Pull Request dengan base <code>master
 <h3>Backend</h3>
 <p>Ikuti file <code>be/contoh/baca.php</code> dan <code>be/contoh/aksi.php</code> untuk CRUD. Pertahankan baris include di file tugas karena letak foldernya berbeda dari contoh. Variabel <code>$koneksi</code>, <code>$pengguna_id</code> dan <code>$base_url</code> tersedia sesudah cek sesi. Lihat nama kolom di <code>be/migrations/</code>. Jangan mengubah struktur tabel sendiri. Gunakan format tanggal YYYY-MM-DD dan rupiah bulat. Bungkus perubahan terkait dalam satu transaksi database.</p>
 <details class="mb-3"><summary>Pola transaksi untuk dua perubahan yang harus berhasil bersama</summary>
-<p>Validasi input lebih dahulu. Siapkan perintah dengan parameter terikat. Di dalam transaksi, kunci baris yang dipakai lewat SELECT … FOR UPDATE, periksa ulang syarat dan jalankan perubahan kedua hanya jika yang pertama berhasil. Sesuaikan variabel berikut dengan fitur.</p>
+<p>Validasi input lebih dahulu. Panggil <code>bind_param()</code> sebelum <code>execute()</code> agar berjalan mulai PHP 8.0. Gunakan <code>i</code> untuk integer dan <code>s</code> untuk teks. Di dalam transaksi, kunci baris yang dipakai lewat SELECT … FOR UPDATE, periksa ulang syarat dan jalankan perubahan kedua hanya jika yang pertama berhasil. Sesuaikan variabel berikut dengan fitur.</p>
 <pre class="bg-light p-3">$koneksi-&gt;begin_transaction();
 // Ambil dan periksa baris dengan kunci sebelum menulis.
-$ok = $boleh &amp;&amp; $ubah-&gt;execute($nilai) &amp;&amp; $ubah-&gt;affected_rows === 1;
-if ($ok &amp;&amp; $catat-&gt;execute($rincian) &amp;&amp; $koneksi-&gt;commit()) {
+// Contoh dua parameter integer untuk UPDATE dan satu teks untuk INSERT.
+$ubah-&gt;bind_param('ii', $jumlah, $id);
+$catat-&gt;bind_param('s', $rincian);
+$ok = $boleh &amp;&amp; $ubah-&gt;execute() &amp;&amp; $ubah-&gt;affected_rows === 1;
+if ($ok &amp;&amp; $catat-&gt;execute() &amp;&amp; $koneksi-&gt;commit()) {
     // Kirim respons sukses.
 } else {
     $koneksi-&gt;rollback();

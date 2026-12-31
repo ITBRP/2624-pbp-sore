@@ -14,7 +14,7 @@ if (!$ada || !$koneksi->query('SELECT id FROM kategori_barang LIMIT 1')) {
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
 $stmt = $koneksi->prepare('SELECT id,username,password_hash FROM pengguna WHERE username=?');
-if (!$stmt || !is_string($username) || !is_string($password) || !$stmt->execute([$username])) {
+if (!$stmt || !is_string($username) || !is_string($password) || !$stmt->bind_param('s', $username) || !$stmt->execute()) {
     http_response_code(400);
     echo json_encode(['status'=>'error','msg'=>'Periksa instalasi dan isian login.']);
     exit();
@@ -29,8 +29,9 @@ if (!$row || !password_verify($password, $row['password_hash'])) {
 session_regenerate_id(true);
 $_SESSION['pengguna_id'] = $row['id'];
 $_SESSION['username'] = $row['username'];
+$pengguna_id = $row['id'];
 $log = $koneksi->prepare('INSERT INTO riwayat_login(pengguna_id) VALUES (?)');
-if ($log) {
-    $log->execute([$row['id']]);
+if ($log && $log->bind_param('i', $pengguna_id)) {
+    $log->execute();
 }
 echo json_encode(['status'=>'success','msg'=>'Login berhasil','data'=>['id'=>$row['id'],'username'=>$row['username']]]);
