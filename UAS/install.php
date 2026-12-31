@@ -2,18 +2,24 @@
 // Jalankan dari localhost setelah membuat database kosong.
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
-function selesai($kode, $pesan) {
+header('X-Frame-Options: DENY');
+function selesai($kode, $pesan, $konfirmasi = false) {
     http_response_code($kode);
     echo '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>Instalasi UAS</title><link rel="stylesheet" href="fe/assets/bootstrap.min.css"><link rel="stylesheet" href="fe/assets/kelas.css">';
     echo '<main class="container my-5"><section class="panel"><h1>Instalasi UAS</h1><p>'.htmlspecialchars($pesan).'</p>';
+    if ($konfirmasi) {
+        echo '<a class="btn btn-primary" href="install.php">Lanjutkan instalasi</a> ';
+    }
     echo '<a class="btn btn-primary" href="index.html">Halaman login</a> <a class="btn" href="petunjuk.html">Petunjuk</a></section></main></html>';
     exit;
 }
 require_once __DIR__.'/be/assets/lokal.php';
-if (!aksesLokal()
-    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
-    selesai(403, 'Buka alamat install.php langsung dari localhost.');
+if (!aksesLokal()) {
+    selesai(403, 'Server tidak mengenali koneksi ini sebagai lokal. Buka lewat localhost di komputer yang menjalankan Apache. Pertahankan port Apache, misalnya localhost:2026. Jika memakai Docker, periksa UAS_DOCKER_GATEWAY.');
+}
+if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
+    selesai(403, 'Tautan dibuka dari situs lain. Instalasi belum dimulai. Jika ini proyek UAS Anda, lanjutkan dari halaman ini. Port tetap sama.', true);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') selesai(405, 'Buka install.php lewat browser.');
 require __DIR__.'/be/assets/database.php';
