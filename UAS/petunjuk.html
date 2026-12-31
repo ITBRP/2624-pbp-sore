@@ -18,46 +18,49 @@ p{margin:.5rem 0}h3{margin:20px 0 8px}h4{font-size:16px;font-weight:650;margin:2
 <h2>1. Instalasi proyek</h2>
 <ol>
 <li>Jalankan Apache dan MySQL di XAMPP dengan PHP 8.0 atau lebih baru.</li>
-<li>Letakkan <a href="https://github.com/ITBRP/2624-pbp-sore">repo kelas</a> di <code>htdocs</code> dan gunakan versi terbaru dari <code>master</code>. Buka <code>UAS/petunjuk.html</code> lewat Apache agar URL di bawah mengikuti folder dan port komputer kamu.</li>
-<li>Di <a href="/phpmyadmin/">phpMyAdmin</a>, buat database kosong <code>uas_pbp26_sr</code> dengan <code>utf8mb4</code>. Jika proyek sudah terpasang, gunakan database yang sama.</li>
+<li>Simpan folder <a href="https://github.com/ITBRP/2624-pbp-sore">repo kelas</a> di <code>htdocs</code>. Gunakan branch <code>master</code> yang terbaru.</li>
+<li>Buka <code>UAS/petunjuk.html</code> lewat Apache. Alamat API di halaman ini akan mengikuti folder dan port di komputer kamu.</li>
+<li>Di <a href="/phpmyadmin/">phpMyAdmin</a>, buat database kosong <code>uas_pbp26_sr</code> dengan <code>utf8mb4</code>. Kalau database proyek sudah ada, pakai yang lama.</li>
 </ol>
 </section>
 <section class="panel" id="konfigurasi">
 <h2>2. Konfigurasi proyek</h2>
-<p>Jika konfigurasi lokal sudah berfungsi, langsung ke langkah 3.</p>
+<p>Kalau kedua file env sudah ada dan aplikasi bisa berjalan, langsung ke langkah 3 di bawah ini.</p>
 <ol>
-<li><b>Frontend</b> · Di <code>UAS/fe/assets/</code>, salin <code>env-contoh.js</code> menjadi <code>env.js</code>. Untuk XAMPP standar, cukup salin.</li>
-<li><b>Backend</b> · Di <code>UAS/be/assets/</code>, salin <code>env-contoh.php</code> menjadi <code>env.php</code>. Sesuaikan jika nama database atau koneksi MySQL berbeda dari bawaan XAMPP (user <code>root</code>, sandi kosong, port <code>3306</code>).</li>
-<li>Buka <a href="install.php"><b>UAS/install.php</b></a> sekali untuk membuat tabel dan akun awal. Pada proyek lama, installer menambahkan tabel yang belum ada tanpa menghapus data atau mengganti sandi.</li>
+<li><b>Frontend</b> · Buka folder <code>UAS/fe/assets/</code>. Copy <code>env-contoh.js</code>, lalu paste di folder yang sama dengan nama <code>env.js</code>. Isinya tidak perlu diubah.</li>
+<li><b>Backend</b> · Buka folder <code>UAS/be/assets/</code>. Copy <code>env-contoh.php</code>, lalu paste di folder yang sama dengan nama <code>env.php</code>. Edit <code>env.php</code> hanya kalau nama database, username, password, host, atau port MySQL berbeda.</li>
+<li>Klik <a href="install.php"><b>UAS/install.php</b></a> untuk membuat tabel dan akun awal. Kalau sudah pernah install, data dan password lama tetap tersimpan.</li>
 </ol>
 </section>
 <section class="panel" id="login">
 <h2>3. Login</h2>
-<h3>Frontend · Masuk lewat aplikasi</h3>
-<p>Buka <a href="./">halaman login UAS</a>. Masukkan username <code>admin</code> dan password <code>admin</code>, lalu klik <b>Masuk</b>. Jika sandi sudah diganti, gunakan sandi terbaru. Template mengirim token otomatis saat kamu memanggil API dengan jQuery dan <code>base_url</code>.</p>
+<h3>Frontend · Login lewat aplikasi</h3>
+<p>Buka <a href="./">halaman login UAS</a>. Isi username dan password dengan <code>admin</code>, lalu klik <b>Masuk</b>. Kalau password sudah diganti, pakai password terbaru.</p>
+<p>Saat kamu memanggil API dengan jQuery dan <code>base_url</code>, aplikasi otomatis mengirim token.</p>
 <h3 id="postman">Backend · Login di Postman</h3>
-<p>Setiap endpoint pada card wajib memeriksa token. Login di browser tidak membuat Postman ikut login.</p>
-<p><b>Saat membuat endpoint</b>, letakkan kode ini di awal setiap file PHP sesuai struktur folder pada card, misalnya <code>UAS/be/akun/profil/baca.php</code>.</p>
+<p>Untuk mengetes API, kamu perlu login di Postman meskipun sudah login di browser.</p>
+<p><b>Saat membuat endpoint baru</b>, tambahkan kode berikut di awal file PHP sesuai card, misalnya <code>UAS/be/akun/profil/baca.php</code>.</p>
 <pre><code>&lt;?php
 require_once __DIR__ . '/../../assets/cek-token.php';</code></pre>
-<p>Folder <code>be</code> tidak memeriksa token secara otomatis. File <code>cek-token.php</code> menghentikan request tanpa token yang valid. Jika token valid, kode di bawahnya berjalan dan <code>$pengguna_id</code> berisi ID akun yang login.</p>
+<p>Tanpa kode ini, endpoint baru tidak memeriksa token. Kalau token valid, kamu bisa memakai <code>$pengguna_id</code> untuk mengetahui ID akun yang login.</p>
 <h4>Tanpa token · 401 Unauthorized</h4>
-<p>Contohnya, jika kamu mengirim <b>GET</b> <code data-url="be/auth/status.php"></code> dengan <b>No Auth</b>, API menganggap kamu belum login.</p>
+<p>Kalau kamu mengirim <b>GET</b> <code data-url="be/auth/status.php"></code> dengan <b>No Auth</b>, API menganggap kamu belum login. Hasilnya seperti ini.</p>
 <pre><code>{
   "status": "error",
   "msg": "Silakan masuk kembali."
 }</code></pre>
 <h4>Langkah 1 · Login untuk mendapatkan token</h4>
-<p>Buat request <b>POST</b> <code data-url="be/auth/login.php"></code>. Pilih <b>No Auth</b> karena endpoint login tidak memerlukan token.</p>
-<p>Di <b>Body → form-data</b>, buat dua baris bertipe <b>Text</b>. Isi <code>username</code> dan <code>password</code> dengan akun yang sama seperti di aplikasi, lalu klik <b>Send</b>.</p>
-<figure class="postman"><a href="acuan/postman-login.jpg"><img width="2048" height="544" src="acuan/postman-login.jpg" alt="POST login dengan username dan password pada Body form-data"></a><figcaption>Akun awal menggunakan admin untuk kedua isian. Klik gambar untuk memperbesar.</figcaption></figure>
-<p>Jika muncul <b>200 OK</b>, salin nilai <code>data.token</code> dari respons tanpa tanda petik.</p>
-<figure class="postman"><a href="acuan/postman-respons.jpg"><img width="2048" height="656" src="acuan/postman-respons.jpg" alt="Respons login berhasil dengan nilai data.token disorot pada baris 7"></a><figcaption>Salin bagian yang disorot dari hasil login sendiri. Token pada gambar sudah dicabut.</figcaption></figure>
-<h4>Langkah 2 · Pasang token di setiap request</h4>
-<p>Buat request <b>GET</b> <code data-url="be/auth/status.php"></code>. Di <b>Authorization</b>, pilih <b>Bearer Token</b>. Tempel nilai tadi di kolom <b>Token</b> tanpa mengetik kata <code>Bearer</code>, lalu klik <b>Send</b>.</p>
-<figure class="postman"><a href="acuan/postman-token.jpg"><img width="2048" height="560" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization"></a><figcaption>Pilih Bearer Token di kiri dan tempel token di kanan.</figcaption></figure>
-<figure class="postman"><a href="acuan/postman-status.jpg"><img width="2048" height="432" src="acuan/postman-status.jpg" alt="Respons GET status dengan HTTP 200, masuk true dan username admin"></a><figcaption>200 OK dan masuk bernilai true berarti API mengenali akunmu.</figcaption></figure>
-<p>Untuk endpoint lain, gunakan metode dan URL sesuai card. Pasang token yang sama di <b>Authorization</b> pada setiap request. Setelah logout atau lewat 8 jam, login lagi dan ganti token lama.</p>
+<p>Pilih <b>POST</b> dan masukkan URL <code data-url="be/auth/login.php"></code>. Di tab <b>Authorization</b>, pilih <b>No Auth</b>.</p>
+<p>Buka <b>Body → form-data</b>. Buat dua baris <b>Text</b> untuk <code>username</code> dan <code>password</code>. Isi seperti saat login di aplikasi, lalu klik <b>Send</b>.</p>
+<figure class="postman"><a href="acuan/postman-login.jpg"><img width="2048" height="544" src="acuan/postman-login.jpg" alt="POST login dengan username dan password pada Body form-data"></a><figcaption>Untuk akun awal, isi kedua kolom Value dengan <code>admin</code>.</figcaption></figure>
+<p>Kalau muncul <b>200 OK</b>, login berhasil. <b>Copy token di baris 7 tanpa tanda kutip.</b></p>
+<figure class="postman"><a href="acuan/postman-respons.jpg"><img width="2048" height="656" src="acuan/postman-respons.jpg" alt="Respons login berhasil dengan nilai data.token disorot pada baris 7"></a></figure>
+<h4>Langkah 2 · Paste token di Postman</h4>
+<p>Buka tab baru, pilih <b>GET</b> dan masukkan URL <code data-url="be/auth/status.php"></code>.</p>
+<p>Buka <b>Authorization → Bearer Token</b>. Paste token tadi di kolom <b>Token</b>, lalu klik <b>Send</b>.</p>
+<figure class="postman"><a href="acuan/postman-token.jpg"><img width="2048" height="560" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization"></a><figcaption>Cukup paste token. Postman otomatis menambahkan kata <code>Bearer</code>.</figcaption></figure>
+<figure class="postman"><a href="acuan/postman-status.jpg"><img width="2048" height="432" src="acuan/postman-status.jpg" alt="Respons GET status dengan HTTP 200, masuk true dan username admin"></a><figcaption>Kalau muncul <code>200 OK</code> dan <code>"masuk": true</code>, berarti kamu sudah login.</figcaption></figure>
+<p>Saat mengetes endpoint lain, gunakan metode dan URL di card. Paste token yang sama di <b>Authorization → Bearer Token</b> untuk setiap request. Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.</p>
 </section>
 </main>
 <script src="fe/assets/konfigurasi.php"></script>

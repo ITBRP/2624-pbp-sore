@@ -4,34 +4,41 @@
 
 ## 1. Instalasi proyek
 
-Jalankan Apache dan MySQL di XAMPP (PHP 8.0+). Letakkan [repo kelas](https://github.com/ITBRP/2624-pbp-sore) versi terbaru `master` di `htdocs`. Di phpMyAdmin, buat database kosong `uas_pbp26_sr` dengan `utf8mb4` atau gunakan database proyek yang sudah ada.
+1. Jalankan Apache dan MySQL di XAMPP (PHP 8.0+).
+2. Simpan folder [repo kelas](https://github.com/ITBRP/2624-pbp-sore) di `htdocs`. Gunakan branch `master` yang terbaru.
+3. Di phpMyAdmin, buat database kosong `uas_pbp26_sr` dengan `utf8mb4`. Kalau database proyek sudah ada, pakai yang lama.
 
 ## 2. Konfigurasi proyek
 
-1. Di `UAS/fe/assets/`, salin `env-contoh.js` menjadi `env.js`. Untuk XAMPP standar, cukup salin.
-2. Di `UAS/be/assets/`, salin `env-contoh.php` menjadi `env.php`. Sesuaikan bila koneksi MySQL atau nama database berbeda. Pertahankan konfigurasi yang sudah berfungsi.
-3. Buka `UAS/install.php` lewat Apache. Installer menambahkan tabel yang belum ada tanpa menghapus data atau mengganti sandi lama.
+Kalau kedua file env sudah ada dan aplikasi bisa berjalan, langsung ke langkah 3 di bawah ini.
+
+1. **Frontend** · Buka `UAS/fe/assets/`. Copy `env-contoh.js`, lalu paste di folder yang sama dengan nama `env.js`. Isinya tidak perlu diubah.
+2. **Backend** · Buka `UAS/be/assets/`. Copy `env-contoh.php`, lalu paste di folder yang sama dengan nama `env.php`. Edit `env.php` hanya kalau nama database atau koneksi MySQL berbeda.
+3. Buka `UAS/install.php` lewat Apache untuk membuat tabel dan akun awal. Kalau sudah pernah install, data dan password lama tetap tersimpan.
 
 ## 3. Login
 
 ### Frontend
 
-Masuk lewat halaman `UAS/` dengan akun awal `admin` / `admin` atau sandi terbaru. Template mengirim token otomatis saat memanggil API dengan jQuery dan `base_url`.
+Buka `UAS/`. Isi username dan password dengan `admin`, lalu klik **Masuk**. Kalau password sudah diganti, pakai password terbaru. Aplikasi otomatis mengirim token saat kamu memanggil API dengan jQuery dan `base_url`.
 
 ### Login manual di Postman
 
-Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap di komputer kamu. Login di browser terpisah dari Postman.
+Untuk mengetes API, kamu perlu login di Postman meskipun sudah login di browser. Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap di komputer kamu.
 
-**Saat membuat endpoint**, letakkan kode berikut di awal setiap file PHP sesuai struktur folder pada card, misalnya `UAS/be/akun/profil/baca.php`.
+**Saat membuat endpoint baru**, tambahkan kode berikut di awal file PHP sesuai card, misalnya `UAS/be/akun/profil/baca.php`.
 
 ```php
 <?php
 require_once __DIR__ . '/../../assets/cek-token.php';
 ```
 
-Folder `be` tidak otomatis melindungi file baru. `cek-token.php` memeriksa token dan menyediakan `$pengguna_id` jika valid. Tanpa token, `GET be/auth/status.php` mengembalikan **401 Unauthorized** dengan pesan “Silakan masuk kembali.”
+Tanpa kode ini, endpoint baru tidak memeriksa token. Kalau token valid, `$pengguna_id` berisi ID akun yang login.
 
-1. **Login tanpa token**. Kirim `POST be/auth/login.php` dengan **No Auth**. Di **Body → form-data**, isi `username` dan `password` sebagai Text. Klik **Send**, lalu salin nilai `data.token` tanpa tanda petik. [Isian login](acuan/postman-login.jpg) · [Token yang disalin](acuan/postman-respons.jpg)
-2. **Pasang token pada setiap request**. Buat `GET be/auth/status.php`. Pilih **Authorization → Bearer Token** dan tempel nilainya di **Token** tanpa awalan Bearer. Klik **Send**. Hasilnya **200 OK** dan `masuk` bernilai `true`. [Kolom Token](acuan/postman-token.jpg) · [Hasil login](acuan/postman-status.jpg)
+Kalau kamu mengirim `GET be/auth/status.php` dengan **No Auth**, API menganggap kamu belum login. Hasilnya **401 Unauthorized**.
 
-Pakai token hasil login sendiri pada setiap endpoint sesuai card. Setelah logout atau lewat 8 jam, login kembali dan ganti token lama.
+1. **Login** · Pilih `POST be/auth/login.php` dan **No Auth**. Buka **Body → form-data**. Isi `username` dan `password` seperti saat login di aplikasi, lalu klik **Send**. [Lihat isian login](acuan/postman-login.jpg)
+2. **Copy token di baris 7 tanpa tanda kutip.** [Lihat hasil login](acuan/postman-respons.jpg)
+3. **Paste token** · Buka tab baru dan pilih `GET be/auth/status.php`. Buka **Authorization → Bearer Token**. Paste token di kolom **Token**, lalu klik **Send**. Kalau muncul **200 OK** dan `"masuk": true`, berarti kamu sudah login. [Lihat kolom Token](acuan/postman-token.jpg) · [Lihat hasilnya](acuan/postman-status.jpg)
+
+Saat mengetes endpoint lain, gunakan metode dan URL di card. Paste token yang sama di **Authorization → Bearer Token** untuk setiap request. Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.
