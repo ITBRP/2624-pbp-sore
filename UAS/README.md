@@ -7,7 +7,7 @@
 
 1. Pastikan pekerjaan lokal aman. Dari repo kelas jalankan `git fetch origin`, `git switch master` lalu `git pull --ff-only origin master`. Untuk salinan baru di htdocs gunakan `git clone -b master https://github.com/ITBRP/2624-pbp-sore.git`.
 2. Jalankan Apache dan MySQL di XAMPP dengan PHP 8.1+, mysqli dan mbstring. Di [phpMyAdmin](http://localhost/phpmyadmin/) buat **database kosong** `uas_pbp26_sr` dengan utf8mb4. Tabel akan dibuat dari browser. Tidak perlu impor SQL, npm atau Composer.
-3. Baca [petunjuk konfigurasi di localhost](http://localhost/2624-pbp-sore/UAS/petunjuk.html). Salin `be/assets/env-contoh.php` menjadi `be/assets/env.php`, isi koneksi MySQL lokal dan sesuaikan nama database. Salin `fe/assets/env-contoh.js` menjadi `fe/assets/env.js`. Biarkan alamat API memakai `be/` untuk struktur bawaan.
+3. Baca [petunjuk konfigurasi di localhost](http://localhost/2624-pbp-sore/UAS/petunjuk.html). Salin `be/assets/env-contoh.php` menjadi `be/assets/env.php`, isi koneksi MySQL lokal dan sesuaikan nama database. Salin `fe/assets/env-contoh.js` menjadi `fe/assets/env.js`. Atur `base_url` ke URL lengkap API, misalnya `http://localhost/2624-pbp-sore/UAS/be/`. Sesuaikan host, port Apache dan nama folder dengan URL aplikasi. Pertahankan garis miring terakhir.
 4. Buka [install.php](http://localhost/2624-pbp-sore/UAS/install.php) sekali untuk memasang tabel, data contoh dan akun latihan. Masuk ke [aplikasi](http://localhost/2624-pbp-sore/UAS/) memakai `admin` / `admin`. Sandi admin yang sudah ada tetap berlaku. Hanya untuk localhost.
 5. Buka **Data master → Kategori Barang**. Cari Alat tulis, tambah Elektronik, ubah, cetak PDF dan hapus data latihanmu. Sesuaikan semua URL dengan nama folder repo dan port Apache lokal.
 

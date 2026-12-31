@@ -1,2 +1,2 @@
-// Alamat relatif dari UAS/index.html. Kredensial MySQL hanya ada di backend.
-var base_url = 'be/';
+// Sesuaikan host, port dan folder dengan alamat aplikasi. Pertahankan garis miring terakhir.
+var base_url = 'http://localhost/2624-pbp-sore/UAS/be/';

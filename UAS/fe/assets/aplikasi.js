@@ -1,6 +1,5 @@
-// Semua alamat dihitung dari index.html di folder UAS.
-// Gunakan alamat standar bila env.js lokal belum disalin. Menu kelas ada di menu.js.
-if (typeof base_url === 'undefined') window.base_url = 'be/';
+// Jika env.js belum disalin, gunakan URL lengkap API dari lokasi halaman.
+if (typeof base_url === 'undefined') window.base_url = new URL('be/', document.baseURI).href;
 var aktif;
 
 // Jika sesi habis saat memakai API, kembali ke formulir masuk.

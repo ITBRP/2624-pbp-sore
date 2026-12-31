@@ -22,7 +22,9 @@ $db_user = 'root';
 $db_password = '';
 $db_name = 'uas_pbp26_sr';</pre>
 <p>Isi password MySQL jika ada. Gunakan port MySQL yang aktif, misalnya 952 bila itu port lokalmu. Simpan <code>env.php</code> hanya di komputer sendiri.</p>
-<ol start="2"><li>Di <code>UAS/fe/assets/</code>, salin <code>env-contoh.js</code> menjadi <code>env.js</code>. Edit hanya salinan lokal ini. Git mengabaikan <code>env.js</code> dan <code>env.php</code>. Biarkan <code>var base_url = 'be/';</code> bila memakai struktur bawaan. Ini alamat API relatif terhadap index.html. Jangan memasukkan password di JavaScript.</li>
+<ol start="2"><li>Di <code>UAS/fe/assets/</code>, salin <code>env-contoh.js</code> menjadi <code>env.js</code>. Edit hanya salinan lokal ini. Git mengabaikan <code>env.js</code> dan <code>env.php</code>. Isi URL lengkap folder backend, misalnya untuk XAMPP
+<pre class="bg-light p-3 rounded">var base_url = 'http://localhost/2624-pbp-sore/UAS/be/';</pre>
+Samakan protokol, host, port Apache dan nama folder dengan alamat aplikasi di browser agar sesi login ikut terkirim. Jika aplikasi dibuka di <code>http://localhost:8080/kelas/UAS/</code>, gunakan <code>http://localhost:8080/kelas/UAS/be/</code>. Pertahankan tanda <code>/</code> terakhir. Jangan memasukkan password di JavaScript.</li>
 <li>Jalankan <a href="install.php"><b>install.php</b></a> melalui browser di <code>http://localhost/2624-pbp-sore/UAS/install.php</code>. Sesuaikan nama folder dan port Apache. Installer membuat tabel, data contoh dan akun lokal. Jika gagal, periksa nama database dan koneksi, lalu jalankan ulang. Tabel lain dan sandi yang sudah ada tidak ditimpa.</li>
 <li>Buka <a href="index.html">halaman login</a>. Username awal <code>admin</code> dan password awal <code>admin</code> hanya untuk latihan lokal. Jika sebelumnya sudah ada akun admin, pakai sandi lama. Login berbeda dari akun MySQL.</li>
 <li>Pilih <a href="index.html#DEMO">Data master → Kategori Barang</a>. Cari Alat tulis, tambah Elektronik, ubah, lalu cetak daftar sebagai PDF. Hapus hanya data latihan yang kamu tambahkan.</li></ol>
