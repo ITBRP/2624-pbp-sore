@@ -1,0 +1,4 @@
+be/assets/env.php
+be/assets/img/*
+!be/assets/img/.gitkeep
+.DS_Store

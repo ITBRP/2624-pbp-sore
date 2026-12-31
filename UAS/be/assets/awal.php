@@ -1,0 +1,20 @@
+<?php
+// Setiap aplikasi memakai session terpisah, meskipun ketiga kelas dibuka di localhost.
+header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store');
+$folder = substr($_SERVER['SCRIPT_NAME'], 0, strrpos($_SERVER['SCRIPT_NAME'], '/be/') + 1);
+session_name('pbp' . substr(sha1($folder), 0, 12));
+session_set_cookie_params(['path' => $folder, 'httponly' => true, 'samesite' => 'Strict']);
+session_start();
+$base_url = 'http://' . $_SERVER['HTTP_HOST'] . $folder . 'be/';
+
+// Konfigurasi awal untuk formulir. Hanya env.php lokal yang dipakai untuk koneksi.
+$lokal = in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1','::1','::ffff:127.0.0.1'], true);
+$ada = false;
+$tersimpan = is_file(__DIR__.'/env.php');
+if ($tersimpan) {
+    require __DIR__.'/env.php';
+    require __DIR__.'/koneksi.php';
+} else {
+    require __DIR__.'/env-contoh.php';
+}

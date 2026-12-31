@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS catatan_demo (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pengguna_id INT NOT NULL,
+    isi VARCHAR(120) NOT NULL,
+    FOREIGN KEY (pengguna_id) REFERENCES pengguna(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
