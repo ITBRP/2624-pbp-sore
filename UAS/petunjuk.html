@@ -39,7 +39,7 @@ p{margin:.5rem 0}h3{margin:20px 0 8px}h4{font-size:16px;font-weight:650;margin:2
 <p>Saat kamu memanggil API dengan jQuery dan <code>base_url</code>, aplikasi otomatis mengirim token.</p>
 <h3 id="postman">Backend · Login di Postman</h3>
 <p>Untuk mengetes API, kamu perlu login di Postman meskipun sudah login di browser.</p>
-<p><b>Saat membuat endpoint baru</b>, tambahkan kode berikut di awal file PHP sesuai card, misalnya <code>UAS/be/akun/profil/baca.php</code>.</p>
+<div class="alert alert-warning"><strong><u>Setiap endpoint yang kamu buat wajib memeriksa token.</u></strong><br>Di awal setiap file PHP untuk endpoint di card, panggil <code>cek-token.php</code> seperti ini.</div>
 <pre><code>&lt;?php
 require_once __DIR__ . '/../../assets/cek-token.php';</code></pre>
 <p>Tanpa kode ini, endpoint baru tidak memeriksa token. Kalau token valid, kamu bisa memakai <code>$pengguna_id</code> untuk mengetahui ID akun yang login.</p>
@@ -60,7 +60,8 @@ require_once __DIR__ . '/../../assets/cek-token.php';</code></pre>
 <p>Buka <b>Authorization → Bearer Token</b>. Paste token tadi di kolom <b>Token</b>, lalu klik <b>Send</b>.</p>
 <figure class="postman"><a href="acuan/postman-token.jpg"><img width="2048" height="560" src="acuan/postman-token.jpg" alt="GET status dengan Bearer Token di tab Authorization"></a><figcaption>Cukup paste token. Postman otomatis menambahkan kata <code>Bearer</code>.</figcaption></figure>
 <figure class="postman"><a href="acuan/postman-status.jpg"><img width="2048" height="432" src="acuan/postman-status.jpg" alt="Respons GET status dengan HTTP 200, masuk true dan username admin"></a><figcaption>Kalau muncul <code>200 OK</code> dan <code>"masuk": true</code>, berarti kamu sudah login.</figcaption></figure>
-<p>Saat mengetes endpoint lain, gunakan metode dan URL di card. Paste token yang sama di <b>Authorization → Bearer Token</b> untuk setiap request. Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.</p>
+<p class="alert alert-info"><strong><u>Setiap request ke endpoint di card wajib memakai Bearer Token.</u></strong><br>Gunakan metode dan URL sesuai card. Seperti pada contoh <code>status.php</code>, buka <b>Authorization → Bearer Token</b>, lalu paste token di kolom <b>Token</b>.</p>
+<p>Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.</p>
 </section>
 </main>
 <script src="fe/assets/konfigurasi.php"></script>

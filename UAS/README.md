@@ -26,7 +26,9 @@ Buka `UAS/`. Isi username dan password dengan `admin`, lalu klik **Masuk**. Kala
 
 Untuk mengetes API, kamu perlu login di Postman meskipun sudah login di browser. Buka `UAS/petunjuk.html#postman` lewat Apache untuk melihat URL lengkap di komputer kamu.
 
-**Saat membuat endpoint baru**, tambahkan kode berikut di awal file PHP sesuai card, misalnya `UAS/be/akun/profil/baca.php`.
+> [!IMPORTANT]
+> **<ins>Setiap endpoint yang kamu buat wajib memeriksa token.</ins>**
+> Di awal setiap file PHP untuk endpoint di card, panggil `cek-token.php` seperti ini.
 
 ```php
 <?php
@@ -41,4 +43,8 @@ Kalau kamu mengirim `GET be/auth/status.php` dengan **No Auth**, API menganggap 
 2. **Copy token di baris 7 tanpa tanda kutip.** [Lihat hasil login](acuan/postman-respons.jpg)
 3. **Paste token** · Buka tab baru dan pilih `GET be/auth/status.php`. Buka **Authorization → Bearer Token**. Paste token di kolom **Token**, lalu klik **Send**. Kalau muncul **200 OK** dan `"masuk": true`, berarti kamu sudah login. [Lihat kolom Token](acuan/postman-token.jpg) · [Lihat hasilnya](acuan/postman-status.jpg)
 
-Saat mengetes endpoint lain, gunakan metode dan URL di card. Paste token yang sama di **Authorization → Bearer Token** untuk setiap request. Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.
+> [!IMPORTANT]
+> **<ins>Setiap request ke endpoint di card wajib memakai Bearer Token.</ins>**
+> Gunakan metode dan URL sesuai card. Seperti pada contoh `status.php`, buka **Authorization → Bearer Token**, lalu paste token di kolom **Token**.
+
+Setelah logout atau lewat 8 jam, login lagi untuk mendapatkan token baru.
