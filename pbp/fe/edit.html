@@ -1,0 +1,157 @@
+<!-- BUKA FILE INI DI BROWSER MELALUI XAMPP. Jalankan Apache dan MySQL, lalu buka http://localhost/belajargit-sore/pbp/fe/select.html (sesuaikan nama folder proyek). Klik Edit pada baris yang ingin diubah agar ID masuk ke alamat halaman. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Barang | PBP Sore</title>
+    <!-- Bootstrap mengatur tampilan halaman lewat class pada elemen HTML. -->
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-4">
+        <!-- justify-content-center menempatkan kolom di tengah. Lebarnya mengikuti ukuran layar. -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-primary fw-semibold small mb-1">PBP Kelas Sore</div>
+                        <h1 class="h3 mb-4">Edit Barang</h1>
+                        <!-- Pesan umum muncul di sini. Pesan untuk masing-masing isian muncul di bawah inputnya. -->
+                        <div id="pesan" class="alert alert-danger d-none" role="alert"></div>
+                        <!-- Atribut name menentukan nama data yang diterima PHP, misalnya brg_name. -->
+                        <!-- multipart/form-data memungkinkan pengiriman file. novalidate menonaktifkan validasi bawaan browser. -->
+                        <form id="myForm" enctype="multipart/form-data" novalidate>
+                            <div class="mb-3">
+                                <!-- Atribut for pada label mengarah ke id input agar klik pada label memindahkan fokus ke input. -->
+                                <label class="form-label" for="brg_name">Nama barang</label>
+                                <input type="text" class="form-control" id="brg_name" name="brg_name">
+                                <!-- Jika API mengirim errors.name, jQuery menulis pesannya ke elemen .error.name ini. -->
+                                <div class="error name small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="brg_category">Kategori</label>
+                                <!-- Browser menampilkan teks pilihan. Nilai pada atribut value yang dikirim ke PHP. -->
+                                <select class="form-select" id="brg_category" name="brg_category">
+                                    <option value="">Pilih kategori</option>
+                                    <option value="Elektronik">Elektronik</option>
+                                    <option value="Fashion">Fashion</option>
+                                    <option value="Makanan">Makanan</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                                <div class="error category small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="brg_price">Harga (Rp)</label>
+                                <input type="text" class="form-control" id="brg_price" name="brg_price">
+                                <div class="error price small text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="brg_stock">Stok (opsional)</label>
+                                <input type="text" class="form-control" id="brg_stock" name="brg_stock">
+                                <div class="form-text">Kosongkan untuk mempertahankan stok lama. Isi 0 jika stok habis.</div>
+                                <div class="error stock small text-danger"></div>
+                            </div>
+                            <!-- Gambar lama ditampilkan di sini agar pengguna bisa melihatnya sebelum memilih pengganti. -->
+                            <img id="gambar" alt="Gambar saat ini" class="d-none rounded mb-2" width="100">
+                            <div class="mb-3">
+                                <label class="form-label" for="brg_image">Gambar (opsional)</label>
+                                <!-- PHP membaca gambar dari $_FILES dan membaca isian teks dari $_POST. -->
+                                <input type="file" class="form-control" id="brg_image" name="brg_image">
+                                <div class="form-text">JPG, JPEG atau PNG, maksimal 3 MB. Kosongkan jika gambar tetap sama.</div>
+                                <div class="error image small text-danger"></div>
+                            </div>
+                            <!-- Tombol dinonaktifkan sampai data yang akan diubah selesai dimuat. -->
+                            <button id="simpan" type="submit" class="btn btn-primary" disabled>Simpan Perubahan</button>
+                            <a href="select.html" class="btn btn-outline-secondary">Batal</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muat jQuery untuk memakai $ dan AJAX, lalu baca alamat backend dari env.js. -->
+    <script src="assets/jquery.min.js"></script>
+    <script src="assets/env.js"></script>
+    <script>
+        // window.location.search berisi bagian URL mulai dari tanda tanya. URLSearchParams membaca nilai id.
+        // Pada alamat edit.html?id=5, nilai 5 menentukan data yang akan diambil dan diubah.
+        let id = new URLSearchParams(window.location.search).get('id');
+        $.ajax({
+            // Minta satu data dengan GET. encodeURIComponent menjaga nilai id tetap menjadi satu parameter URL.
+            url: base_url + 'select_by_id.php?id=' + encodeURIComponent(id),
+            type: 'GET',
+            success: function(res) {
+                // Baca data dari JSON. Contohnya, .val(row.name) mengisi input #brg_name.
+                let row = res.data;
+                $('#brg_name').val(row.name);
+                $('#brg_category').val(row.category);
+                $('#brg_price').val(row.price);
+                $('#brg_stock').val(row.stock);
+                // Jika ada gambar, atur alamatnya pada src dan hapus d-none agar gambar terlihat.
+                if (row.image_url) {
+                    $('#gambar').attr('src', row.image_url).removeClass('d-none');
+                }
+                // Aktifkan tombol setelah form berisi data dari server.
+                $('#simpan').prop('disabled', false);
+            },
+            error: function(xhr) {
+                // Jika ID tidak ditemukan, tampilkan pesan dan biarkan tombol simpan tetap nonaktif.
+                $('#pesan').removeClass('d-none').text(xhr.responseJSON?.msg || 'Data gagal dimuat');
+            }
+        });
+
+        // Tangani pengiriman form saat pengguna menekan tombol Simpan atau Enter pada isian teks.
+        $('#myForm').on('submit', function (e) {
+            // Cegah halaman dimuat ulang karena form akan dikirim lewat AJAX.
+            e.preventDefault();
+            // Di sini this menunjuk ke form. FormData mengumpulkan isian dan gambar berdasarkan atribut name.
+            let formData = new FormData(this);
+            // Jika kosong, lewati kolom ini agar PHP tetap memakai nilai lama.
+            if($('#brg_stock').val() === ''){
+                formData.delete('brg_stock');
+            }
+
+            $.ajax({
+                // Kirim isian terbaru lewat POST. ID pada URL menentukan baris yang diubah oleh update.php.
+                url: base_url+'update.php?id='+encodeURIComponent(id),
+                type: 'POST',
+                data: formData,
+                // processData bernilai false agar jQuery tidak mengubah FormData menjadi teks.
+                processData: false,
+                // Biarkan browser mengatur Content-Type beserta pemisah antarbagian form.
+                contentType: false,
+                // Bersihkan pesan sebelumnya dan matikan tombol sementara agar form tidak terkirim dua kali.
+                beforeSend: function(){
+                    $('.error').text("");
+                    $('#pesan').addClass('d-none');
+                    $('#simpan').prop('disabled', true);
+                },
+                // Setelah berhasil, kembali ke daftar agar pengguna bisa melihat hasil perubahan.
+                success: function (response) {
+                    alert(response.msg);
+                    window.location.href = 'select.html';
+                },
+                error: function (xhr) {
+                    // Jika API mengirim status gagal, baca JSON dari xhr.responseJSON untuk mengetahui penyebabnya.
+                    let response = xhr.responseJSON;
+                    if(response && response.errors){
+                        // Object.entries memisahkan nama kolom (key) dan pesannya (val). Jika key berisi name, pilih .error.name.
+                        Object.entries(response.errors).forEach(([key, val]) => {
+                            $(`.error.${key}`).text(val);
+                        });
+                    }else{
+                        // Untuk kesalahan umum, tampilkan pesan API atau pesan cadangan jika respons tidak berisi JSON.
+                        $('#pesan').removeClass('d-none').text(response?.msg || 'Data gagal disimpan');
+                    }
+                },
+                // Bagian ini berjalan setelah permintaan selesai, baik berhasil maupun gagal. Aktifkan kembali tombol.
+                complete: function(){
+                    $('#simpan').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

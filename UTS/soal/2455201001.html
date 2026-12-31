@@ -1,0 +1,472 @@
+<!-- BUKA FILE INI DI BROWSER. Jika yang terlihat di VS Code hanya kode HTML, buka Chrome, Edge, atau Firefox, tekan Ctrl+O (Mac memakai Command+O), lalu pilih file ini. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UTS PBP | 2455201001 | Lokakarya batik</title>
+    <style>
+* { box-sizing: border-box; }
+:root { --ink:#172b45; --blue:#174fb7; --line:#d6e0ec; --soft:#edf4ff; }
+body { margin:0; background:#f3f6fa; color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+main, nav { max-width:1020px; margin:auto; }
+header { background:#102a49; color:white; }
+nav { display:flex; align-items:center; gap:24px; padding:16px 36px; }
+nav strong { margin-right:auto; font-size:15px; }
+nav a { color:#edf6ff; text-decoration:none; font-size:14px; }
+nav a:hover, a:hover { text-decoration:underline; }
+a { color:var(--blue); text-underline-offset:3px; }
+main { padding:0 36px 24px; background:white; }
+.intro { padding:32px 0 24px; border-bottom:2px solid var(--ink); }
+.identity { display:flex; align-items:center; flex-wrap:wrap; gap:8px 22px; font-size:14px; font-weight:650; }
+.eyebrow { text-transform:uppercase; color:var(--blue); letter-spacing:.1em; font-size:12px; font-weight:750; margin:0 auto 0 0; }
+h1,h2,h3,h4 { letter-spacing:-.025em; line-height:1.25; }
+h1 { font-size:clamp(29px,4vw,39px); margin:14px 0 10px; }
+h2 { font-size:25px; margin:0 0 20px; display:flex; align-items:center; gap:12px; }
+h2 span { color:white; background:var(--blue); font-size:14px; padding:7px 9px; border-radius:6px; letter-spacing:0; }
+h3 { font-size:20px; margin:26px 0 12px; }
+h4 { font-size:16px; margin:16px 0 8px; }
+p { margin:8px 0; }
+.intro p { margin-bottom:0; font-size:17px; color:#394e68; }
+section { padding:26px 0; border-bottom:1px solid var(--line); }
+ol,ul { padding-left:22px; margin:8px 0; }
+li { margin:7px 0; padding-left:4px; }
+li::marker { color:var(--blue); font-weight:bold; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; color:#174b9e; overflow-wrap:anywhere; }
+pre { background:#132840; color:#f1f6ff; padding:16px 19px; border-radius:8px; margin:8px 0; line-height:1.5; font-size:14px; white-space:pre-wrap; }
+pre code { font:inherit; color:inherit; }
+.tree { background:#f3f6fb; color:#18365b; border:1px solid var(--line); }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+.split h3 { margin-top:14px; }
+.note { border-left:4px solid var(--blue); background:var(--soft); padding:12px 16px; margin:16px 0 0; }
+.small { font-size:14px; color:#455c74; }
+.jump { display:flex; gap:10px 22px; flex-wrap:wrap; font-size:14px; font-weight:600; margin-bottom:14px; }
+.mock { margin:12px 0 18px; background:#f6f8fb; border:1px solid var(--line); padding:15px 20px; border-radius:8px; }
+.line { display:flex; gap:16px; margin-bottom:10px; }
+.line:last-child { margin-bottom:0; }
+.box { flex:1; min-width:0; }
+.box b { font-size:13px; font-weight:650; }
+.value { font-size:14px; background:white; border:1px solid #c5d3e3; padding:8px 12px; border-radius:5px; margin-top:4px; overflow-wrap:anywhere; }
+select.value { width:100%; font-family:inherit; color:var(--ink); }
+.value.textarea { min-height:62px; }
+.value.file span { padding-right:12px; margin-right:12px; border-right:1px solid #bdcce0; color:#455c74; }
+.scroll { border-radius:7px; border:1px solid var(--line); overflow:auto; margin:12px 0; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th,td { text-align:left; padding:10px; vertical-align:top; }
+th { background:#eff4fa; color:#344c68; font-weight:650; font-size:13px; }
+td { border-top:1px solid #e0e7f0; }
+td code { font-size:13px; }
+td:first-child code,.data td:nth-child(2) code { white-space:nowrap; }
+.data td:last-child { min-width:180px; }
+.method { font:bold 13px ui-monospace,monospace; white-space:nowrap; color:var(--blue); }
+.get { color:#006b50; }
+.put { color:#935300; }
+.delete { color:#b82d42; }
+.routes td:nth-child(2) code { white-space:nowrap; }
+.route { display:flex; gap:10px; align-items:baseline; margin:20px 0 10px; flex-wrap:wrap; }
+.route h4 { margin:0; }
+.route small { font-weight:650; margin-left:auto; color:#35614b; }
+article { min-width:0; }
+.errors pre { font-size:13px; }
+footer { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; padding:22px 0 0; font-size:14px; color:#465e77; }
+#pr { margin-top:28px; border-top:2px solid var(--ink); padding-top:6px; }
+#pr h4 { font-size:18px; color:#164b9c; margin-top:22px; }
+#pr th:first-child { width:23%; }
+#pr td:nth-child(2) { min-width:240px; }
+#pr .evidence td strong { color:#164b9c; }
+@media(max-width:760px){
+    nav { padding:12px 16px; gap:12px; flex-wrap:wrap; }
+    nav strong { width:100%; }
+    main { padding:0 16px 20px; }
+    .split { grid-template-columns:minmax(0,1fr); gap:0; }
+    .line { flex-direction:column; gap:10px; }
+    .mock { padding:12px; }
+    .intro { padding:22px 0; }
+    .eyebrow { width:100%; }
+    h2 { font-size:22px; }
+    body { font-size:15px; }
+    pre { font-size:12px; padding:12px; }
+    .routes td:last-child { min-width:220px; }
+}
+@page { size:A4; margin:11mm 12mm; }
+@media print {
+    body, main, header { color:#14263b; background:white; font-size:10pt; margin:0; padding:0; }
+    nav { padding:0; }
+    nav a, footer a, .jump { display:none; }
+    .intro, section { padding:12px 0; }
+    .intro p { font-size:11pt; }
+    h1 { font-size:21pt; } h2 { font-size:16pt; margin-bottom:10px; } h2 span { color:var(--blue); padding:0; }
+    h3 { margin:14px 0 6px; font-size:13pt; }
+    h4 { margin:10px 0 5px; font-size:11pt; }
+    h2,h3,h4,.route { break-after:avoid; }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .line { flex-direction:row; gap:12px; margin:0 0 6px; }
+    .mock { margin:8px 0; padding:8px; }
+    .value { padding:4px 6px; margin:0; font-size:9pt; }
+    .value.textarea { min-height:0; }
+    th,td,td code,th code,.box b,.method,.small { font-size:9pt; padding:4px; }
+    td code,th code,.box b { padding:0; }
+    .scroll { overflow:visible; }
+    .data td:last-child, .routes td:last-child { min-width:0; }
+    td:first-child code,.data td:nth-child(2) code,.routes td:nth-child(2) code { white-space:normal; }
+    pre,.errors pre { background:white; border:1px solid var(--line); color:#152b47; font-size:8pt; line-height:1.35; padding:8px; }
+    tr,pre,.mock,article,.note { break-inside:avoid; }
+    #api, #endpoint, #respons { break-before:page; }
+    body,main { font-size:9.8pt; line-height:1.35; }
+    p,li,ul,ol { margin-top:5px; margin-bottom:5px; }
+    .note { margin-top:9px; padding:8px 12px; }
+    section, .intro { padding:8px 0; }
+    .split h3 { margin-top:8px; }
+    .identity { font-size:10pt; }
+    .line { margin-bottom:4px; }
+    .value { padding:3px 6px; }
+    .errors pre { font-size:8pt; line-height:1.2; padding:5px; margin:3px 0; }
+    .errors h4 { font-size:9pt; margin:7px 0 4px; }
+    .errors .method { padding:0; }
+    .errors .split { gap:12px; }
+    .route { margin:10px 0 6px; }
+    h3 { margin:10px 0 6px; }
+    .small { font-size:9pt; }
+    .tree { line-height:1.18; }
+    #petunjuk { line-height:1.25; font-size:9.3pt; }
+    .intro { padding:5px 0; }
+    .intro h1 { margin:5px 0; font-size:18pt; }
+    .intro p { font-size:10pt; }
+    #petunjuk li { margin:3px 0; }
+    #petunjuk p { margin:5px 0; }
+    #petunjuk .note { padding:5px 8px; }
+    #petunjuk h3 { margin:8px 0 4px; }
+    #petunjuk .tree { margin:4px 0; line-height:1.12; padding:5px 8px; }
+    #petunjuk .split h3 { margin-top:3px; }
+    #petunjuk h2 { margin-bottom:5px; }
+    #pr { padding:0; margin:0; border:0; break-before:page; font-size:9.6pt; line-height:1.32; }
+    #pr h3 { font-size:15pt; margin:0 0 8px; }
+    #pr h4 { font-size:11pt; margin:10px 0 5px; }
+    #pr td, #pr th { padding:5px 7px; }
+    #pr td code { font-size:8.5pt; }
+    footer { padding:8px 0; }
+    .data td,.data th { padding:4px; font-size:8.5pt; }
+    .scroll { margin:8px 0; }
+}
+    </style>
+</head>
+<body id="atas">
+<header>
+    <nav aria-label="Isi soal">
+        <strong>Pemrograman Berbasis Platform</strong>
+        <a href="#petunjuk">01 &nbsp; Petunjuk</a>
+        <a href="#api">02 &nbsp; Spesifikasi API</a>
+        <a href="#pr">Bukti wajib di PR</a>
+    </nav>
+</header>
+<main>
+    <div class="intro">
+        <div class="identity">
+            <div class="eyebrow">Ujian Tengah Semester</div>
+            <span>Kelas Sore</span>
+            <span>NIM 2455201001</span>
+        </div>
+        <h1>Lokakarya batik</h1>
+        <p>Sanggar mengatur kelompok yang belajar membatik. Setiap pemesanan mencatat teknik yang dipilih dan jumlah peserta.</p>
+    </div>
+
+    <section id="petunjuk">
+        <h2><span>01</span>Petunjuk pengerjaan</h2>
+        <ol>
+            <li>Pastikan kalian sedang berada di branch <code>master</code>.</li>
+            <li>Pastikan branch <code>master</code> sudah <em>up to date</em> dan tidak ada <em>local changes</em>.</li>
+            <li>Dari <code>master</code>, kalian <strong>wajib membuat branch baru</strong> bernama <code>UTS_2455201001</code>.</li>
+            <li>Pindah ke branch <code>UTS_2455201001</code>. Setelah branch tersebut aktif, buat sendiri folder <code>UTS/UTS_2455201001/</code>. Kerjakan seluruh proyek di sana. Jangan ubah <code>UTS/soal</code> atau <code>pbp</code>.</li>
+            <li>Buat aplikasi <strong>CRUD Lokakarya batik</strong> dengan frontend dan backend terpisah seperti contoh <code>pbp</code>. Frontend mengirim permintaan melalui jQuery AJAX. Backend PHP native memvalidasi data, mengakses MySQL melalui MySQLi, lalu mengirim respons JSON.</li>
+            <li>Jalankan Apache dan MySQL di XAMPP. Buat database dengan <strong>nama bebas</strong> dan tabel bernama <strong><code>lokakarya_batik</code></strong>. Ikuti <a href="#api">spesifikasi API di bagian 02</a>.</li>
+            <li>Setelah selesai, uji semua fungsi di Postman dan browser. Buat <strong>Pull Request (PR)</strong> ke <code>master</code> dan lampirkan <a href="#pr">seluruh screenshot pengujian</a> di deskripsi PR.</li>
+        </ol>
+        <div class="split">
+            <div>
+                <h3>Susunan proyek</h3>
+                <pre class="tree"><code>UTS/UTS_2455201001/
+├── be/
+│   ├── assets/
+│   │   ├── img/
+│   │   ├── env-contoh.php
+│   │   └── env.php
+│   ├── .gitignore
+│   ├── create.php
+│   ├── select.php
+│   ├── select_by_id.php
+│   ├── update.php
+│   └── delete.php
+└── fe/
+    ├── assets/
+    │   ├── bootstrap.min.css
+    │   ├── jquery.min.js
+    │   ├── env-contoh.js
+    │   └── env.js
+    ├── .gitignore
+    ├── create.html
+    ├── select.html
+    └── edit.html</code></pre>
+            </div>
+            <div>
+                <h3>Pengaturan proyek</h3>
+                <p>Gunakan Bootstrap untuk tampilan. File Bootstrap dan jQuery boleh di-copy dari <code>pbp/fe/assets</code>.</p>
+                <p>Di <code>be/assets</code>, copy <code>env-contoh.php</code> menjadi <code>env.php</code>. Di <code>fe/assets</code>, copy <code>env-contoh.js</code> menjadi <code>env.js</code>. Edit hanya hasil copy.</p>
+                <p>Atur koneksi database dan URL backend di <code>env.php</code>. Arahkan AJAX ke <code>../be/</code> di <code>env.js</code>.</p>
+                <p>Sertakan kedua file contoh tanpa kata sandi pribadi. Gunakan <code>.gitignore</code> untuk file env lokal dan gambar unggahan. Sisakan <code>.gitkeep</code> di <code>img/</code>.</p>
+            </div>
+        </div>
+        <h3>Fungsi aplikasi</h3>
+        <ul>
+            <li>Sediakan fungsi tambah, lihat daftar dan detail, ubah, serta hapus. Tampilkan data terbaru di atas beserta gambarnya. Beri pesan saat daftar kosong.</li>
+            <li>Letakkan form di tengah. Setiap <code>ENUM</code> wajib memakai <code>select</code> dan <code>option</code> saat tambah dan edit.</li>
+            <li>Kirim <code>FormData</code> lewat AJAX. Tampilkan pesan validasi PHP di bawah input yang salah. Pertahankan isian lain.</li>
+            <li>Isi form edit melalui API detail. Minta konfirmasi sebelum menghapus. Perbarui daftar setelah data disimpan atau dihapus.</li>
+        </ul>
+        <p class="note"><strong>Cek pemahaman.</strong> Bagaimana server membedakan kelompok berisi 9 orang dan 12 orang? Jelaskan menggunakan hasil pengujian kalian.</p>
+        <div id="pr">
+            <h3>Pengumpulan melalui Pull Request (PR)</h3>
+            <p>Kalian <strong>wajib membuat PR</strong> dari branch <code>UTS_2455201001</code> ke <code>master</code>. Pastikan perubahan hanya berasal dari folder <code>UTS/UTS_2455201001/</code>.</p>
+            <p>Di deskripsi PR, tulis nama, NIM <strong>2455201001</strong>, kelas Sore, dan studi kasus <strong>Lokakarya batik</strong>. Susun bukti pengujian dalam dua bagian berikut.</p>
+            <p class="note"><strong>Wajib melampirkan semua screenshot langsung di deskripsi PR.</strong> Beri keterangan singkat pada setiap gambar tentang input yang diuji, hasil yang diharapkan, dan hasil yang muncul.</p>
+
+            <h4>A. Screenshot backend dari Postman</h4>
+            <p>Untuk setiap pengujian, tampilkan metode, URL, parameter atau body jika ada, kode HTTP, dan respons JSON. Jika tidak muat dalam satu gambar, lampirkan screenshot tambahan.</p>
+            <div class="scroll" role="region" aria-label="Bukti Postman per endpoint" tabindex="0">
+                <table class="evidence">
+                    <thead><tr><th>Operasi</th><th>Hasil yang wajib dilampirkan</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Create</strong><br><code>create.php</code></td><td>Berhasil menambah data dengan dan tanpa gambar (201). Tunjukkan ID baru serta semua validasi gagal (400) pada tabel di bawah.</td></tr>
+                        <tr><td><strong>Read</strong><br><code>select.php</code><br><code>select_by_id.php</code></td><td>Daftar dan detail untuk ID yang sama (200). Uji detail dengan ID kosong atau tidak valid (400) serta ID yang tidak ditemukan (404).</td></tr>
+                        <tr><td><strong>Update</strong><br><code>update.php</code></td><td>Berhasil mengubah data tanpa mengganti gambar dan dengan gambar baru (200). Uji semua validasi input, ID kosong atau tidak valid (400), dan ID yang tidak ditemukan (404). Tunjukkan data tetap utuh setelah perubahan ditolak.</td></tr>
+                        <tr><td><strong>Delete</strong><br><code>delete.php</code></td><td>Uji ID kosong dan ID tidak valid (400). Hapus ID yang ada (200), lalu hapus lagi ID yang sama (404). Tunjukkan daftar setelah penghapusan.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Validasi Create dan Update.</strong> Uji seluruh aturan di <a href="#tabel">tabel validasi</a> pada kedua endpoint. Uji juga setiap isian wajib dalam tiga kondisi, yaitu tidak dikirim, kosong, dan hanya berisi spasi. Lampirkan respons 400 beserta pesan <code>errors</code> untuk tiap input. Beberapa kesalahan boleh ditunjukkan dalam satu screenshot jika semuanya terbaca.</p>
+            <div class="scroll" role="region" aria-label="Bukti validasi per input" tabindex="0">
+                <table class="checks">
+                    <thead><tr><th>Nama input</th><th>Contoh pengujian yang harus ditolak</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>batik_teknik</code></td><td>Kirim nilai di luar pilihan ENUM, misalnya <code>Lain</code>.</td></tr>
+                        <tr><td><code>batik_kelompok</code></td><td>Uji panjang 3 dan 51 karakter. Uji juga karakter khusus seperti @.</td></tr>
+                        <tr><td><code>batik_peserta</code></td><td>Uji teks, pecahan, serta nilai <code>1</code> dan <code>25</code>. Uji juga <code>3</code> yang tidak sesuai kelipatan.</td></tr>
+                        <tr><td><code>batik_meja</code></td><td>Uji setiap aturan pola di bagian 02, misalnya dengan nilai <code>BTK123</code>.</td></tr>
+                        <tr><td><code>batik_motif</code></td><td>Uji panjang 4 dan 91 karakter.</td></tr>
+                        <tr><td><code>batik_sketsa</code></td><td>File selain JPG, JPEG, atau PNG. Uji juga gambar yang melebihi 2 MB.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Untuk setiap endpoint, lampirkan juga hasil pengujian dengan metode HTTP yang tidak didukung (405).</p>
+
+            <h4>B. Screenshot frontend dari browser</h4>
+            <ul>
+                <li><strong>Tambah dan lihat.</strong> Form yang sudah diisi, pesan validasi di bawah input yang salah, serta daftar setelah data berhasil ditambahkan. Pastikan gambar unggahan terlihat.</li>
+                <li><strong>Ubah.</strong> Form edit berisi data lama, pesan saat perubahan ditolak, dan tampilan setelah berhasil disimpan. Tunjukkan hasil saat gambar dipertahankan dan saat diganti.</li>
+                <li><strong>Hapus.</strong> Dialog konfirmasi, daftar setelah pembatalan, dan daftar setelah penghapusan disetujui.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="api">
+        <h2><span>02</span>Spesifikasi API</h2>
+        <div class="jump">
+            <a href="#form">Rancangan form</a><a href="#tabel">Struktur dan validasi</a>
+            <a href="#endpoint">Endpoint</a><a href="#kesalahan">Respons gagal</a><a href="#respons">Respons sukses</a>
+        </div>
+        <p>Gunakan tabel <strong><code>lokakarya_batik</code></strong>. Nama database bebas. Sesuaikan koneksi di <code>be/assets/env.php</code>. Semua respons menggunakan <code>application/json</code> tanpa autentikasi.</p>
+        <p class="small">Contoh URL dasar di XAMPP. Sesuaikan <code>belajargit-sore</code> dengan nama folder proyek kalian di <code>htdocs</code>.</p>
+        <pre class="tree"><code>http://localhost/belajargit-sore/UTS/UTS_2455201001/be/</code></pre>
+
+        <h3 id="form">Rancangan form tambah dan edit</h3>
+        <p>Ikuti urutan dan jenis input berikut. Setiap <code>ENUM</code> menjadi <code>select</code> dengan satu <code>option</code> untuk setiap nilai yang tercantum. Pada layar sempit, susun kolom secara vertikal.</p>
+        <div class="mock" aria-label="Contoh susunan form">
+                    <div class="line"><div class="box"><b>Teknik batik</b><select class="value select" name="batik_teknik" aria-label="Teknik batik"><option value="Tulis" selected>Tulis</option><option value="Cap">Cap</option><option value="Kombinasi">Kombinasi</option></select></div></div>
+                    <div class="line"><div class="box"><b>Nama kelompok</b><div class="value text">Kelas Senja</div></div></div>
+                    <div class="line"><div class="box"><b>Jumlah peserta</b><div class="value text">8</div></div><div class="box"><b>Kode meja</b><div class="value text">BTK12</div></div></div>
+                    <div class="line"><div class="box"><b>Motif yang diinginkan</b><div class="value textarea">Bunga dan daun pesisir</div></div></div>
+                    <div class="line"><div class="box"><b>Sketsa motif (opsional)</b><div class="value file"><span>Pilih file</span>motif.png</div></div></div>
+        </div>
+        <h3 id="tabel">Struktur tabel dan aturan validasi</h3>
+        <p>Tambahkan <code>id INT AUTO_INCREMENT PRIMARY KEY</code> diikuti enam kolom berikut. Lima isian pertama wajib dikirim saat tambah dan edit. Gambar opsional. Gunakan nama input persis seperti di tabel.</p>
+        <div class="scroll" role="region" aria-label="Pemetaan input ke tabel" tabindex="0">
+            <table class="data">
+                <thead><tr><th>Kolom / JSON</th><th>Nama input</th><th>Tipe MySQL</th><th>Kontrol</th><th>Aturan PHP</th></tr></thead>
+                <tbody>
+                            <tr><td><code>teknik</code></td><td><code>batik_teknik</code></td><td><code>ENUM('Tulis', 'Cap', 'Kombinasi')</code></td><td><code>select</code></td><td>Pilih satu dari Tulis / Cap / Kombinasi</td></tr>
+                            <tr><td><code>kelompok</code></td><td><code>batik_kelompok</code></td><td><code>VARCHAR(50)</code></td><td><code>text</code></td><td>4–50 karakter, hanya huruf, angka dan spasi</td></tr>
+                            <tr><td><code>peserta</code></td><td><code>batik_peserta</code></td><td><code>INT</code></td><td><code>text</code></td><td>Bilangan bulat 2–24, kelipatan 2</td></tr>
+                            <tr><td><code>meja</code></td><td><code>batik_meja</code></td><td><code>VARCHAR(5)</code></td><td><code>text</code></td><td>Awalan BTK kapital diikuti 2 digit</td></tr>
+                            <tr><td><code>motif</code></td><td><code>batik_motif</code></td><td><code>VARCHAR(90)</code></td><td><code>textarea</code></td><td>5–90 karakter</td></tr>
+                            <tr><td><code>sketsa</code></td><td><code>batik_sketsa</code></td><td><code>TEXT</code></td><td><code>file</code></td><td>Gambar JPG, JPEG atau PNG, maksimal 2 MB</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="small">Tolak isian wajib yang kosong atau hanya berisi spasi. Gunakan <code>preg_match()</code> di PHP untuk memeriksa pola. Hindari validasi bawaan HTML agar pesan berasal dari API. Periksa rentang angka dan pilihan di PHP. Nilai pilihan harus sama persis dengan yang tertulis. Gunakan digit 0–9.</p>
+        <p class="small">Simpan nama file di kolom <code>sketsa</code> dan file di <code>be/assets/img/</code>. Bentuk <code>sketsa_url</code> sebagai URL HTTP lengkap saat membuat respons. Jika tidak ada gambar, kembalikan kedua nilai sebagai string kosong. Kolom URL tidak perlu dibuat di database.</p>
+
+        <div id="endpoint">
+            <h3>Endpoint</h3>
+            <p>Tambahkan nama file ke URL dasar. Ganti angka <code>1</code> pada <code>?id=1</code> dengan ID data, berupa bilangan bulat positif.</p>
+            <div class="scroll" role="region" aria-label="Daftar endpoint" tabindex="0">
+                <table class="routes">
+                    <thead><tr><th>Metode</th><th>Endpoint</th><th>Sukses</th><th>Perilaku</th></tr></thead>
+                    <tbody>
+                        <tr><td class="method">POST</td><td><code>create.php</code></td><td>201</td><td>Periksa input, simpan data, lalu kirim objek baru beserta ID.</td></tr>
+                        <tr><td class="method get">GET</td><td><code>select.php</code></td><td>200</td><td>Kirim array berdasarkan ID terbesar lebih dulu. Jika kosong, kirim <code>data: []</code>.</td></tr>
+                        <tr><td class="method get">GET</td><td><code>select_by_id.php?id=1</code></td><td>200</td><td>Kirim satu objek untuk mengisi form edit.</td></tr>
+                        <tr><td class="method put">POST</td><td><code>update.php?id=1</code></td><td>200</td><td>Validasi ulang. Jika tidak ada file baru, pertahankan gambar lama. Kembalikan data setelah diubah.</td></tr>
+                        <tr><td class="method delete">DELETE</td><td><code>delete.php?id=1</code></td><td>200</td><td>Hapus data beserta file gambarnya jika ada. Kembalikan ID yang dihapus.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Form tambah dan edit mengirim <code>multipart/form-data</code> lewat POST seperti contoh PBP. Dukungan PUT untuk edit bersifat opsional. Jika mengganti gambar, hapus file lama setelah perubahan berhasil disimpan.</p>
+            <h3 id="uji">Skenario uji khusus studi kasus</h3>
+            <ol>
+                <li>Tambah data sesuai contoh dengan gambar. Periksa daftar dan detailnya. Uji juga perubahan dengan file pengganti.</li>
+                <li>Ubah <strong>Jumlah peserta</strong> menjadi <code>9</code>. Server harus menjawab HTTP 400 dengan pesan pada <code>errors.peserta</code>. Data sebelumnya harus tetap utuh.</li>
+                <li>Kembalikan isian ke nilai awal. Ubah <strong>Jumlah peserta</strong> dari <code>8</code> menjadi <code>12</code>. Simpan tanpa file baru dan pastikan gambar tetap muncul.</li>
+                <li>Batalkan penghapusan sekali, lalu hapus data dan muat ulang daftar. Permintaan detail dengan ID yang sudah dihapus harus menghasilkan HTTP 404.</li>
+                <li>Lengkapi skenario ini dengan seluruh pengujian pada <a href="#pr">daftar bukti wajib di PR</a>.</li>
+            </ol>
+            <p class="note"><strong>Perhatikan nama field.</strong> Form mengirim <code>batik_peserta</code>. Objek <code>data</code> dan <code>errors</code> menggunakan nama kolom <code>peserta</code>. Cocokkan keduanya di tab Network pada browser.</p>
+        </div>
+        <div id="kesalahan" class="errors">
+            <h3>Contoh respons gagal</h3>
+            <p>Gunakan kode HTTP yang sesuai. Jika beberapa isian salah, kembalikan semua pesan dalam satu objek <code>errors</code>. Jangan simpan perubahan saat validasi gagal.</p>
+            <article>
+                <h4><span class="method delete">HTTP 400</span> &nbsp;Input tidak valid</h4>
+                <pre><code>{
+  "status": "error",
+  "msg": "Data error",
+  "errors": {
+    "peserta": "Jumlah peserta harus genap."
+  }
+}</code></pre>
+            </article>
+            <div class="split">
+                <article>
+                    <h4><span class="method delete">HTTP 400</span> &nbsp;ID kosong atau tidak valid</h4>
+                    <pre><code>{
+  "status": "error",
+  "msg": "ID tidak valid"
+}</code></pre>
+                </article>
+                <article>
+                    <h4><span class="method delete">HTTP 404</span> &nbsp;ID tidak ditemukan</h4>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data not found"
+}</code></pre>
+                </article>
+            </div>
+            <div class="split">
+                <article>
+                    <h4><span class="method delete">HTTP 405</span> &nbsp;Metode tidak sesuai</h4>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Method tidak diizinkan"
+}</code></pre>
+                </article>
+                <article>
+                    <h4><span class="method delete">HTTP 500</span> &nbsp;Gangguan server</h4>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </article>
+            </div>
+            <p class="small">Aturan ID berlaku pada detail, ubah, dan hapus. Setiap endpoint menolak metode yang tidak didukung dengan HTTP 405 dan mengembalikan HTTP 500 jika proses di server gagal.</p>
+        </div>
+        <div id="respons">
+            <h3>Contoh respons sukses</h3>
+            <p class="small">Contoh ini memakai ID 1 dan nama file ilustrasi. Gunakan ID dan nama file yang benar-benar tersimpan. Angka dari form atau MySQLi boleh dikirim sebagai teks angka. Pertahankan nol di depan pada kode yang berupa teks.</p>
+            <div class="split">
+                <article>
+                    <div class="route"><span class="method post">POST</span><h4>create.php</h4><small>HTTP 201</small></div>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "teknik": "Tulis",
+    "kelompok": "Kelas Senja",
+    "peserta": 8,
+    "meja": "BTK12",
+    "motif": "Bunga dan daun pesisir",
+    "sketsa": "motif.png",
+    "sketsa_url": "http://localhost/belajargit-sore/UTS/UTS_2455201001/be/assets/img/motif.png"
+  }
+}</code></pre>
+                </article>
+                <article>
+                    <div class="route"><span class="method get">GET</span><h4>select.php</h4><small>HTTP 200</small></div>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": [
+    {
+      "id": 1,
+      "teknik": "Tulis",
+      "kelompok": "Kelas Senja",
+      "peserta": 8,
+      "meja": "BTK12",
+      "motif": "Bunga dan daun pesisir",
+      "sketsa": "motif.png",
+      "sketsa_url": "http://localhost/belajargit-sore/UTS/UTS_2455201001/be/assets/img/motif.png"
+    }
+  ]
+}</code></pre>
+                </article>
+            </div>
+            <div class="split">
+                <article>
+                    <div class="route"><span class="method get">GET</span><h4>select_by_id.php?id=1</h4><small>HTTP 200</small></div>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "teknik": "Tulis",
+    "kelompok": "Kelas Senja",
+    "peserta": 8,
+    "meja": "BTK12",
+    "motif": "Bunga dan daun pesisir",
+    "sketsa": "motif.png",
+    "sketsa_url": "http://localhost/belajargit-sore/UTS/UTS_2455201001/be/assets/img/motif.png"
+  }
+}</code></pre>
+                </article>
+                <article>
+                    <div class="route"><span class="method post">POST</span><h4>update.php?id=1</h4><small>HTTP 200</small></div>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "teknik": "Tulis",
+    "kelompok": "Kelas Senja",
+    "peserta": 12,
+    "meja": "BTK12",
+    "motif": "Bunga dan daun pesisir",
+    "sketsa": "motif.png",
+    "sketsa_url": "http://localhost/belajargit-sore/UTS/UTS_2455201001/be/assets/img/motif.png"
+  }
+}</code></pre>
+                </article>
+            </div>
+                <article>
+                    <div class="route"><span class="method delete">DELETE</span><h4>delete.php?id=1</h4><small>HTTP 200</small></div>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Delete data success",
+  "data": {
+    "id": 1
+  }
+}</code></pre>
+                </article>
+        </div>
+    </section>
+    <footer><span>UTS PBP &nbsp; / &nbsp; Sore &nbsp; / &nbsp; 2455201001</span><a href="#atas">Kembali ke atas ↑</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!-- BUKA FILE INI DI BROWSER. Jika yang terlihat di VS Code hanya kode HTML, buka Chrome, Edge, atau Firefox, tekan Ctrl+O (Mac memakai Command+O), lalu pilih file ini. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spesifikasi API CRUD Data Barang | PBP Kelas Sore</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font: 16px/1.6 system-ui, sans-serif;
+            color: #1b2b41;
+            background: #fff;
+        }
+        header { border-bottom: 1px solid #dce3ec; }
+        .wrap { width: min(1130px, 92%); margin: auto; }
+        header .wrap { display: flex; align-items: center; gap: 14px; padding: 18px 0; }
+        .logo { background: #194fc4; color: white; font: bold 17px monospace; padding: 8px; border-radius: 8px; }
+        .kelas { margin-left: auto; font-weight: 600; color: #204aa0; white-space: nowrap; }
+        .layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 56px; }
+        nav { position: sticky; top: 0; align-self: start; padding: 40px 0; }
+        nav a { display: flex; align-items: center; gap: 10px; padding: 9px; font-size: 14px; }
+        nav a:hover, nav a:focus { background: #eef4ff; border-radius: 6px; }
+        nav a b { font: 700 12px monospace; width: 64px; }
+        a { text-decoration: none; color: #354963; }
+        .label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5c6d83; }
+        nav .label { margin: 0 9px 8px; }
+        nav .label:nth-of-type(2) { margin-top: 26px; }
+        section, article { padding: 36px 0; border-bottom: 1px solid #dce3ec; }
+        h1, h2, h3 { line-height: 1.25; letter-spacing: -.025em; }
+        h1 { font-size: clamp(30px, 4vw, 44px); margin: 5px 0 24px; }
+        h2 { font-size: 25px; margin: 0 0 18px; }
+        h3 { font-size: 17px; margin: 24px 0 10px; }
+        p { margin: 12px 0; color: #45566e; }
+        .catatan { margin-top: 20px; padding: 10px 18px; border-left: 4px solid #194fc4; background: #f0f6ff; }
+        .catatan p { margin: 6px 0; }
+        .catatan a { color: #174aa4; text-decoration: underline; }
+        .keterangan { margin-bottom: 0; font-size: 14px; }
+        #info .label, h2 span { color: #2156b7; }
+        h2 span { font: 600 15px monospace; margin-right: 12px; }
+        code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+        code { font-size: .9em; overflow-wrap: anywhere; }
+        p code, h2 code, dd code { color: #174aa4; }
+        dl { margin: 0; display: grid; grid-template-columns: 165px 1fr; gap: 12px 16px; }
+        dt { font-weight: 600; }
+        dd { margin: 0; min-width: 0; }
+        .scroll { overflow-x: auto; border: 1px solid #dce3ec; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        th, td { padding: 10px 14px; vertical-align: top; }
+        th { background: #f3f6fb; font-size: 13px; color: #40526a; white-space: nowrap; }
+        td { border-top: 1px solid #e5eaf1; }
+        td code { font-size: 13px; }
+        .input td code, .schema td:first-child { white-space: nowrap; }
+        .input td:last-child { min-width: 175px; }
+        .route { display: flex; align-items: center; gap: 12px; background: #f3f6fb; padding: 13px 15px; border-radius: 7px; }
+        .route b { font: bold 14px monospace; white-space: nowrap; }
+        .route code { font-weight: 600; }
+        .post { color: #1752c0; }
+        .get { color: #08704f; }
+        .put { color: #925100; }
+        .delete { color: #b7293f; }
+        details { margin-top: 9px; border: 1px solid #dce3ec; border-radius: 7px; overflow: hidden; }
+        summary { padding: 10px 15px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        summary:hover { background: #f4f7fb; }
+        summary code { font-weight: bold; margin: 0 10px 0 6px; }
+        pre { background: #142339; color: #ecf3ff; margin: 0; padding: 18px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+        pre code { font-size: inherit; }
+        footer { text-align: right; padding: 24px 0 42px; }
+        footer a { font-size: 14px; color: #194fc4; }
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 0 0; }
+            nav .label { display: none; }
+            nav a { white-space: nowrap; border: 1px solid #dce3ec; border-radius: 6px; }
+            nav a b { width: auto; }
+        }
+        @media (max-width: 600px) {
+            header .wrap { font-size: 13px; gap: 10px; line-height: 1.35; }
+            .logo { font-size: 14px; }
+            nav a { font-size: 13px; padding: 6px 8px; }
+            nav a b { font-size: 11px; }
+            section, article { padding: 26px 0; }
+            h2 { font-size: 21px; }
+            dl { display: block; }
+            dt:not(:first-child) { margin-top: 12px; }
+            .route { flex-wrap: wrap; gap: 6px 12px; }
+            th, td { padding: 9px; }
+            pre { font-size: 12px; padding: 12px; }
+        }
+        @media print {
+            nav, footer { display: none; }
+            .layout { display: block; }
+            .wrap { width: 100%; }
+            section, article { padding: 14px 0; }
+            h2, h3, summary, .route { break-after: avoid; }
+            details, tr { break-inside: avoid; }
+            .scroll, details { overflow: visible; }
+            details::details-content { content-visibility: visible; }
+            pre { font-size: 10pt; padding: 8px; color: black; background: none; }
+            th, td { padding: 5px; font-size: 10pt; }
+        }
+    </style>
+</head>
+<body id="atas">
+    <header>
+        <div class="wrap">
+            <span class="logo" aria-hidden="true">&lt;/&gt;</span>
+            <strong>Pemrograman Berbasis Platform</strong>
+            <span class="kelas">Kelas Sore</span>
+        </div>
+    </header>
+    <div class="wrap layout">
+        <nav aria-label="Daftar isi">
+            <p class="label">Panduan</p>
+            <a href="#info">1. Informasi umum</a>
+            <a href="#struktur">2. Struktur data</a>
+            <p class="label">3. Endpoint</p>
+            <a href="#create"><b class="post">POST</b>Tambah data</a>
+            <a href="#select"><b class="get">GET</b>Lihat semua data</a>
+            <a href="#select_by_id"><b class="get">GET</b>Lihat data per ID</a>
+            <a href="#update"><b class="put">PUT/POST</b>Ubah data</a>
+            <a href="#delete"><b class="delete">DELETE</b>Hapus data</a>
+        </nav>
+        <main>
+            <section id="info" aria-label="Informasi umum">
+                <div class="label">Spesifikasi API</div>
+                <h1>CRUD Data Barang</h1>
+                <dl>
+                    <dt>Base URL</dt>
+                    <dd><code>http://localhost/belajargit-sore/pbp/be/</code></dd>
+                    <dt>Nama tabel wajib</dt>
+                    <dd><code>barang</code></dd>
+                    <dt>Format respons</dt>
+                    <dd><code>application/json</code></dd>
+                    <dt>Autentikasi</dt>
+                    <dd>Tidak diperlukan</dd>
+                </dl>
+                <aside class="catatan" id="catatan">
+                    <p><strong>Sesuaikan URL dengan folder kalian di htdocs.</strong> Ganti <code>belajargit-sore</code> jika nama folder berbeda. URL dasar API berakhir dengan <code>/pbp/be/</code>.</p>
+                    <p><strong>Gunakan tabel <code>barang</code> persis seperti ini.</strong> Semua query PHP memakai nama tersebut. Nama database boleh berbeda jika disesuaikan di <code>be/assets/env.php</code>.</p>
+                    <p><a href="baca-petunjuk.html">Petunjuk singkat XAMPP</a></p>
+                </aside>
+            </section>
+
+            <section id="struktur">
+                <h2><span>2.</span>Struktur tabel <code>barang</code></h2>
+                <div class="scroll" role="region" aria-label="Struktur tabel barang" tabindex="0">
+                    <table class="schema" aria-label="Struktur tabel barang">
+                        <thead>
+                            <tr><th scope="col">Kolom</th><th scope="col">Tipe data</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>id</code></td><td><code>INT (AI)</code></td></tr>
+                            <tr><td><code>nama</code></td><td><code>VARCHAR(100)</code></td></tr>
+                            <tr><td><code>category</code></td><td><code>ENUM('Elektronik', 'Fashion', 'Makanan', 'Lainnya')</code></td></tr>
+                            <tr><td><code>price</code></td><td><code>INT</code></td></tr>
+                            <tr><td><code>stock</code></td><td><code>INT</code></td></tr>
+                            <tr><td><code>image</code></td><td><code>TEXT</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="keterangan">AI berarti <code>AUTO_INCREMENT</code>. Database memberi ID secara otomatis saat data baru ditambahkan.</p>
+            </section>
+
+            <article id="create">
+                <h2><span>3.1</span>Tambah data</h2>
+                <div class="route"><b class="post">POST</b><code>/create.php</code></div>
+                <p>Menambah data barang. Field <code>name</code> pada API disimpan di kolom <code>nama</code>.</p>
+                <p>Kirim data formulir dengan <code>multipart/form-data</code>.</p>
+                <h3>Input dan validasi</h3>
+                <div class="scroll" role="region" aria-label="Validasi untuk tambah data" tabindex="0">
+                    <table class="input" aria-label="Validasi untuk tambah data">
+                        <thead>
+                            <tr><th scope="col">Field</th><th scope="col">Nama input</th><th scope="col">Tipe data</th><th scope="col">Status</th><th scope="col">Validasi</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>name</code></td><td><code>brg_name</code></td><td><code>STRING</code></td><td>Wajib</td><td>3–100 karakter, hanya huruf, angka dan spasi</td></tr>
+                            <tr><td><code>category</code></td><td><code>brg_category</code></td><td><code>STRING</code></td><td>Wajib</td><td>Elektronik, Fashion, Makanan atau Lainnya</td></tr>
+                            <tr><td><code>price</code></td><td><code>brg_price</code></td><td><code>INT</code></td><td>Wajib</td><td>Bilangan bulat positif</td></tr>
+                            <tr><td><code>stock</code></td><td><code>brg_stock</code></td><td><code>INT</code></td><td>Wajib</td><td>Bilangan bulat, minimal 0</td></tr>
+                            <tr><td><code>image</code></td><td><code>brg_image</code></td><td><code>FILE</code></td><td>Opsional</td><td>JPG, JPEG atau PNG, maksimal 3 MB</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Contoh respons JSON</h3>
+                <details open>
+                    <summary><code class="get">201</code>Data berhasil ditambahkan</summary>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "name": "Keyboard Gaming RGB",
+    "category": "Elektronik",
+    "price": 350000,
+    "stock": 40,
+    "image": "produk1.jpg",
+    "image_url": "http://localhost/belajargit-sore/pbp/be/assets/img/produk1.jpg"
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">400</code>Data tidak valid</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data error",
+  "errors": {
+    "name": "Minimal 3 karakter",
+    "category": "Kategori tidak valid",
+    "price": "Harus berupa angka dan lebih dari 0",
+    "image": "Format file tidak valid (hanya jpg, jpeg, png)"
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">500</code>Kesalahan server</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </details>
+            </article>
+
+            <article id="select">
+                <h2><span>3.2</span>Lihat semua data</h2>
+                <div class="route"><b class="get">GET</b><code>/select.php</code></div>
+                <p>Menampilkan semua data barang. Jika belum ada data, API mengirim array kosong.</p>
+                <h3>Contoh respons JSON</h3>
+                <details open>
+                    <summary><code class="get">200</code>Berhasil</summary>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": [
+    {
+      "id": 1,
+      "name": "Keyboard Gaming RGB",
+      "category": "Elektronik",
+      "price": 350000,
+      "stock": 40,
+      "image": "produk1.jpg",
+      "image_url": "http://localhost/belajargit-sore/pbp/be/assets/img/produk1.jpg"
+    },
+    {
+      "id": 2,
+      "name": "Kaos Polos Unisex",
+      "category": "Fashion",
+      "price": 50000,
+      "stock": 120,
+      "image": "produk2.png",
+      "image_url": "http://localhost/belajargit-sore/pbp/be/assets/img/produk2.png"
+    }
+  ]
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">500</code>Kesalahan server</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </details>
+            </article>
+
+            <article id="select_by_id">
+                <h2><span>3.3</span>Lihat data per ID</h2>
+                <div class="route"><b class="get">GET</b><code>/select_by_id.php?id=1</code></div>
+                <p>Mengambil satu data barang. ID harus berupa bilangan bulat positif. ID tidak valid menghasilkan HTTP 400.</p>
+                <h3>Contoh respons JSON</h3>
+                <details open>
+                    <summary><code class="get">200</code>Berhasil</summary>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "name": "Keyboard Gaming RGB",
+    "category": "Elektronik",
+    "price": 350000,
+    "stock": 40,
+    "image": "produk1.jpg",
+    "image_url": "http://localhost/belajargit-sore/pbp/be/assets/img/produk1.jpg"
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">404</code>Data tidak ditemukan</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data not found"
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">500</code>Kesalahan server</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </details>
+            </article>
+
+            <article id="update">
+                <h2><span>3.4</span>Ubah data</h2>
+                <div class="route"><b class="put">PUT / POST</b><code>/update.php?id=1</code></div>
+                <p>Mengubah data barang berdasarkan ID. Jika tidak ada unggahan baru, gambar lama tetap digunakan. Stok tetap jika tidak dikirim.</p>
+                <p>Parameter URL <code>id</code> wajib berupa bilangan bulat positif. Ganti <code>1</code> dengan ID yang dituju.</p>
+                <p>Form jQuery memakai POST <code>multipart/form-data</code>. Untuk PUT, gunakan <code>application/x-www-form-urlencoded</code> tanpa file atau <code>multipart/form-data</code> pada PHP 8.4 ke atas.</p>
+                <h3>Input dan validasi</h3>
+                <div class="scroll" role="region" aria-label="Validasi untuk ubah data" tabindex="0">
+                    <table class="input" aria-label="Validasi untuk ubah data">
+                        <thead>
+                            <tr><th scope="col">Nama input</th><th scope="col">Tipe data</th><th scope="col">Status</th><th scope="col">Validasi</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>brg_name</code></td><td><code>STRING</code></td><td>Wajib</td><td>3–100 karakter, hanya huruf, angka dan spasi</td></tr>
+                            <tr><td><code>brg_category</code></td><td><code>STRING</code></td><td>Wajib</td><td>Elektronik, Fashion, Makanan atau Lainnya</td></tr>
+                            <tr><td><code>brg_price</code></td><td><code>INT</code></td><td>Wajib</td><td>Bilangan bulat positif</td></tr>
+                            <tr><td><code>brg_stock</code></td><td><code>INT</code></td><td>Opsional</td><td>Bilangan bulat, minimal 0</td></tr>
+                            <tr><td><code>brg_image</code></td><td><code>FILE</code></td><td>Opsional</td><td>JPG, JPEG atau PNG, maksimal 3 MB</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Contoh respons JSON</h3>
+                <details open>
+                    <summary><code class="get">200</code>Berhasil</summary>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Process success",
+  "data": {
+    "id": 1,
+    "name": "Keyboard Gaming RGB V2",
+    "category": "Elektronik",
+    "price": 399000,
+    "stock": 55,
+    "image": "produk1_updated.jpg",
+    "image_url": "http://localhost/belajargit-sore/pbp/be/assets/img/produk1_updated.jpg"
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">400</code>Data tidak valid</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data error",
+  "errors": {
+    "name": "Minimal 3 karakter",
+    "price": "Harus berupa angka dan lebih dari 0",
+    "category": "Kategori tidak valid"
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">404</code>Data tidak ditemukan</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data not found"
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">500</code>Kesalahan server</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </details>
+            </article>
+
+            <article id="delete">
+                <h2><span>3.5</span>Hapus data</h2>
+                <div class="route"><b class="delete">DELETE</b><code>/delete.php?id=1</code></div>
+                <p>Menghapus data barang beserta file gambarnya berdasarkan ID.</p>
+                <p>Parameter URL <code>id</code> wajib berupa bilangan bulat positif. Ganti <code>1</code> dengan ID yang dituju.</p>
+                <h3>Contoh respons JSON</h3>
+                <details open>
+                    <summary><code class="get">200</code>Berhasil</summary>
+                    <pre><code>{
+  "status": "success",
+  "msg": "Delete data success",
+  "data": {
+    "id": 1
+  }
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">404</code>Data tidak ditemukan</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Data not found"
+}</code></pre>
+                </details>
+                <details>
+                    <summary><code class="delete">500</code>Kesalahan server</summary>
+                    <pre><code>{
+  "status": "error",
+  "msg": "Server error"
+}</code></pre>
+                </details>
+            </article>
+
+            <footer><a href="#atas">Kembali ke atas ↑</a></footer>
+        </main>
+    </div>
+</body>
+</html>

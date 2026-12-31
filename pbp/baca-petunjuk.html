@@ -1,0 +1,81 @@
+<!-- BUKA FILE INI DI BROWSER. Jika yang terlihat di VS Code hanya kode HTML, buka Chrome, Edge, atau Firefox, tekan Ctrl+O (Mac memakai Command+O), lalu pilih file ini. -->
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Petunjuk XAMPP | PBP Kelas Sore</title>
+    <link rel="stylesheet" href="fe/assets/bootstrap.min.css">
+    <style>
+        main { max-width: 790px; }
+        section { border-top: 1px solid #dee2e6; padding: 16px 0; }
+        h2 { font-size: 1.12rem; font-weight: 650; }
+        h2 span { color: #1655bd; margin-right: 6px; }
+        code { color: #1148a5; overflow-wrap: anywhere; }
+        p { margin: 5px 0; }
+        pre { background: #142339; color: white; padding: 14px; border-radius: 6px; margin: 10px 0 0; white-space: pre-wrap; }
+        a { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body class="bg-body-tertiary">
+    <main class="mx-auto bg-white px-3 px-sm-4 py-4">
+        <header class="mb-3">
+            <div class="small text-primary fw-semibold mb-1">PBP Kelas Sore · XAMPP</div>
+            <h1 class="h3 fw-bold">Menjalankan aplikasi data barang</h1>
+        </header>
+
+        <section>
+            <h2><span>1.</span> Siapkan proyek</h2>
+            <p>Pastikan branch <code>master</code> di repositori lokal sudah diperbarui. Jalankan <code>git status</code> di folder proyek. Pastikan muncul <code>working tree clean</code>, artinya tidak ada <em>local changes</em>.</p>
+            <p class="alert alert-info py-2 my-2"><strong>Catatan.</strong> Jika proyek lokal sudah membingungkan, kalian bisa <strong>clone ulang</strong> repositori kelas ke folder baru. Simpan folder lama agar tugas kalian tetap aman.</p>
+            <p>Letakkan proyek di <code>C:\xampp\htdocs\belajargit-sore</code>. Di XAMPP, nyalakan <strong>Apache</strong> dan <strong>MySQL</strong>.</p>
+        </section>
+
+        <section>
+            <h2><span>2.</span> Periksa database</h2>
+            <p>Buka <a href="http://localhost/phpmyadmin/" target="_blank" rel="noopener">phpMyAdmin</a>. Pilih database <code>kampus_26_pbp_sore</code>. Nama tabel wajib <code>barang</code> agar sesuai dengan query PHP. Jika sudah ada, lanjut ke langkah 3.</p>
+            <p><strong>Belum punya tabel barang?</strong> Jika database belum ada, klik <strong>Baru</strong>, isi <code>kampus_26_pbp_sore</code>, lalu klik <strong>Buat</strong>. Pilih database tersebut, buka tab <strong>SQL</strong>, tempel perintah ini lalu klik <strong>Kirim</strong>.</p>
+            <pre id="sql"><code>CREATE TABLE IF NOT EXISTS barang (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    category ENUM('Elektronik', 'Fashion', 'Makanan', 'Lainnya') NOT NULL,
+    price INT NOT NULL,
+    stock INT NOT NULL,
+    image TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
+        </section>
+
+        <section>
+            <h2><span>3.</span> Copy dua file env</h2>
+            <p>Di dalam <code>pbp</code>, klik kanan setiap file contoh, pilih <strong>Copy</strong>, lalu <strong>Paste</strong> di folder yang sama. Ganti nama file hasil copy sesuai tabel.</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle my-2">
+                    <thead class="table-light"><tr><th>Folder</th><th>File yang di-copy</th><th>Nama file hasil copy</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>be/assets</code></td><td><code>env-contoh.php</code></td><td><code>env.php</code></td></tr>
+                        <tr><td><code>fe/assets</code></td><td><code>env-contoh.js</code></td><td><code>env.js</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="alert alert-warning py-2 my-2"><strong>Edit hanya file hasil copy.</strong> Jangan hapus, edit, atau ganti nama file contoh. Jika <code>env.php</code> dan <code>env.js</code> sudah ada, jangan timpa.</p>
+            <p>Di <code>be/assets/env.php</code>, sesuaikan pengguna, kata sandi, nama database, dan port MySQL. Biarkan <code>../be/</code> di <code>fe/assets/env.js</code>.</p>
+        </section>
+
+        <section class="pb-0">
+            <h2><span>4.</span> Buka aplikasi</h2>
+            <p>Ganti <code>belajargit-sore</code> pada URL contoh jika nama folder di <code>htdocs</code> berbeda.</p>
+            <a id="alamat" href="http://localhost/belajargit-sore/pbp/fe/select.html" target="_blank" rel="noopener">http://localhost/belajargit-sore/pbp/fe/select.html</a>
+            <p class="mt-2">Klik <strong>Tambah Barang</strong>, isi form, lalu klik <strong>Simpan</strong>. Pilih <strong>Lihat Data</strong> untuk memeriksa hasilnya.</p>
+            <a class="d-inline-block mt-3" href="api-spec.html">Spesifikasi API</a>
+        </section>
+    </main>
+    <script>
+        // Ikuti lokasi proyek saat petunjuk dibuka melalui server.
+        if (location.protocol === 'http:') {
+            let alamat = document.getElementById('alamat');
+            alamat.href = 'fe/select.html';
+            alamat.textContent = alamat.href;
+        }
+    </script>
+</body>
+</html>
